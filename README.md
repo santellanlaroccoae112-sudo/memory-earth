@@ -26,3 +26,9 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 打开 / Open http://127.0.0.1:8000/ . Publish only `docs/` under the project path. 无构建、无第三方依赖。No build or third-party runtime.
 
 [参与 · Contribute](CONTRIBUTING.md) · [隐私 · Privacy](PRIVACY.md) · [素材 · Credits](NOTICE.md) · [MIT](LICENSE) · [变更 · Changes](CHANGELOG.md) · [首发 · Launch](LAUNCH.md) · [维护 · Maintain](MAINTAIN.md)
+
+## 留声册 · Soundtrack album
+
+选照片 → 用自己的音乐 → 从文件选 MP3/M4A → 拖动起点试听 → 应用到照片 → 私藏。也可选 [12 首配乐](MUSIC.md)，或保存最长 15 秒的原声视频。影音仅在当前浏览器保存，不含在旧备份内。请保留原件并阅读[隐私说明](PRIVACY.md)。
+
+Choose a photo → Use my own music → select an MP3/M4A in Files → set a start and preview → apply and save. Alternatively choose a [built-in track](MUSIC.md) or a video up to 15 seconds with its own sound. Keep original files. Browser-only album entries are excluded from JSON backups.

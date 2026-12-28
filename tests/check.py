@@ -1,15 +1,24 @@
 """Offline checks for the public static tree. Python 3.9+ and Node 18+."""
 from pathlib import Path
 from html.parser import HTMLParser
+import hashlib
 import subprocess
 import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parents[1]
 docs = root / 'docs'
 files = {'.nojekyll', 'index.html', 'app.js', 'photos.js', 'style.css', 'bay.svg', 'rail.svg', 'coast.svg'}
+tracks = {f'song{i}.mp3' for i in range(12)}
+files.update({'soundtrack.js', 'soundtrack.css'} | tracks)
+credits = (root / 'MUSIC.md').read_text().splitlines()
+for name in tracks:
+    path = docs / name
+    assert 0 < path.stat().st_size < 150000
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    assert any(row.startswith('|' + name + '|') and row.endswith('|' + digest + '|') for row in credits)
 assert {p.name for p in docs.iterdir()} == files
 assert all(p.is_file() and not p.is_symlink() for p in docs.iterdir())
-assert sum(p.stat().st_size for p in docs.iterdir()) < 250000
+assert sum(p.stat().st_size for p in docs.iterdir() if p.name not in tracks) < 250000
 repo = 'https://github.com/santellanlaroccoae112-sudo/memory-earth'
 ids, links = set(), set()
 
@@ -28,9 +37,9 @@ class Page(HTMLParser):
 html = (docs / 'index.html').read_text()
 Page().feed(html)
 assert {repo, repo+'/issues'} <= links
-assert all(x in files or x=='data:,' or x in (repo, repo+'/issues') or
+assert all(x in files or x in ('data:,', 'photos.js?v=2') or x in (repo, repo+'/issues') or
            (x.startswith('#') and x[1:] in ids) for x in links)
-assert "connect-src 'none'" in html
+assert "media-src blob:; connect-src 'self'" in html
 for path in docs.glob('*.svg'):
     for element in ET.parse(path).iter():
         assert element.tag.split('}')[-1] not in ('image', 'script', 'foreignObject')
@@ -43,4 +52,11 @@ for token in ('fetch(', 'sendBeacon', 'XMLHttpRequest', 'WebSocket', 'geolocatio
     assert token not in js
 subprocess.run(['node', '--check', str(docs / 'app.js')], check=True)
 subprocess.run(['node', '--check', str(docs / 'photos.js')], check=True)
+score = (docs / 'soundtrack.js').read_text()
+assert score.count('fetch(') == 1 and "fetch(key + '.mp3'," in score
+assert 'Object.hasOwn(titles, key)' in score
+assert "credentials: 'omit'" in score and "redirect: 'error'" in score
+for token in ('sendBeacon', 'XMLHttpRequest', 'WebSocket', 'geolocation', 'innerHTML', 'https:', 'http:'):
+    assert token not in score
+subprocess.run(['node', '--check', str(docs / 'soundtrack.js')], check=True)
 print('OK')

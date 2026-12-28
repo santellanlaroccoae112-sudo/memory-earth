@@ -7,3 +7,5 @@ Original project code, documentation, bilingual origin story and example texts a
 个人记录、备份、外部平台内容及他人商标不在许可范围内。故事不暗示任何真实人物参与或背书。Personal entries, backups, external platform content and third-party marks are excluded. Fictional scenes imply no participation or endorsement.
 
 用户选取的实拍和配文只在其设备处理，不属于本仓库，也不因使用本项目而获得 MIT 许可。Photos and captions chosen by users are processed on their device, are not part of the repository and are not licensed under MIT by using this project.
+
+[12 首配乐及剪辑说明 · Music credits and edits](MUSIC.md) © Kevin MacLeod (incompetech.com), CC BY 4.0。音频不适用 MIT。MIT excludes these tracks and all user-selected media.
