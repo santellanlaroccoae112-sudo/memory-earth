@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>记忆地球 · Memory Earth</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+<script defer src="app.js"></script>
+<script defer src="photos.js"></script>
+<header><strong>◎　<span data-en="Memory Earth">记忆地球</span></strong><nav>
+<a href="#book" data-en="Journal">私藏</a>
+<a href="#join" data-en="Join in">一起完善</a>
+<button id="lang">English</button></nav></header>
+<main>
+<section class="hero">
+<div><small data-en="01　/　MY WINDOW">01　/　我的窗</small>
+<h1 data-en="One moment, two skies.">不同地方的同一刻</h1>
+<p data-en="What does this moment look like where you are?">此刻，你的窗外是什么样子？</p>
+<a class="peek" href="#examples" data-en="Explore two sample windows ↓">看看两扇示例窗 ↓</a>
+</div>
+<div class="orbit"><canvas width="600" height="600" tabindex="0" id="earth" aria-label="拖动地球，点光点或用左右键切换城市" data-label="Drag globe, tap a light or use left/right keys to change city"></canvas>
+<small data-en="Drag · tap lights · ← →">拖动 · 点光点 · ← →</small></div>
+</section>
+<section id="mine" aria-label="我的实拍" data-label="My photos">
+<div class="shot">
+<button id="pick" type="button">
+<svg width="56" height="48" viewBox="0 0 56 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12H16L20 6H35L39 12H51Q54 12 54 16V39Q54 43 50 43H6Q2 43 2 39V16Q2 12 5 12Z"/><circle cx="28" cy="26" r="11"/><path d="M22 26H34M28 20V32"/></svg>
+<strong data-en="Add your own photo">添加我的实拍</strong>
+<span data-en="Choose from your device · no upload">相册或电脑选图 · 不上传</span>
+</button>
+<img id="portrait" hidden alt="我的实拍">
+<input id="photo" type="file" hidden accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+</div>
+<div class="caption">
+<small id="moment"></small><time id="localNow"></time>
+<div id="tools" hidden><button id="change" data-en="Replace">换图</button> <button id="remove" data-en="Remove preview">移除预览</button></div>
+<label><span data-en="Place · enter manually">地点 · 自己填写</span><input id="where" autocomplete="off" maxlength="60"></label>
+<label><span data-en="How do you feel?">此刻的心情</span><textarea id="mood" rows="2" maxlength="300" autocomplete="off"></textarea></label>
+<div class="actions"><button id="keep" data-en="Save on this device" disabled>仅存本机</button><button id="resetShot" hidden data-en="Back to saved">返回已存实拍</button></div>
+<p class="note" data-en="Only in this browser, unencrypted. No GPS or original filename saved. Anyone sharing this profile or site origin may see it.">仅此浏览器明文保存。不取定位，不存原文件名和 GPS。共用浏览器或同源应用可能看到。</p>
+<p id="photoStatus" role="status"></p>
+</div>
+</section>
+<details class="library" id="library"><summary id="count"></summary>
+<p class="note" data-en="JPEG, PNG, WebP or supported HEIC · up to 20 MiB, 50 MP and 12,000 px per side. Saves a smaller JPEG. Up to 12 photos, subject to space. Export photos separately before clearing data.">支持 JPEG、PNG、WebP 和可解码的 HEIC，限 20 MiB、5000 万像素、单边 12000 像素。保存为缩小的 JPEG。最多 12 张，受可用空间限制。清理数据前请单独导出照片。</p>
+<div class="actions"><button id="photoExport" data-en="Export photos & captions">导出实拍与配文</button><button id="photoRestore" data-en="Restore photos">恢复实拍</button><input id="photoFile" hidden type="file" accept=".json"></div>
+<p role="status" id="albumStatus"></p><div id="album"></div></details>
+<details id="examples"><summary data-en="Two sample windows · Qingdao and beyond">两扇示例窗 · 从青岛出发</summary>
+<label for="city" data-en="Other window">另一扇窗</label> <select id="city"></select>
+<div class="bar"><span data-en="Fiction · local demo only">虚构示例 · 互动仅在本机</span><span id="now"></span></div>
+<div class="pair">
+<article>
+<div class="view"><img id="img0" src="bay.svg" alt=""><div><h2 aria-live="polite" id="name0"></h2><time id="time0"></time></div></div>
+<p id="story0"></p>
+<div class="actions"><button id="reply0" data-en="Reply locally">写回信</button><button id="heart0" aria-pressed="false"></button></div>
+<details><summary data-en="Sample reply">示例回信</summary><p id="echo0"></p></details>
+</article>
+<article>
+<div class="view"><img id="img1" src="rail.svg" alt=""><div><h2 aria-live="polite" id="name1"></h2><time id="time1"></time></div></div>
+<p id="story1"></p>
+<div class="actions"><button id="reply1" data-en="Reply locally">写回信</button><button id="heart1" aria-pressed="false"></button></div>
+<details><summary data-en="Sample reply">示例回信</summary><p id="echo1"></p></details>
+</article>
+</div>
+<p class="note" data-en="Clocks show the same instant now. Illustrations are fictional. Encouragement lasts until refresh. Nothing is delivered.">时钟显示此刻各地时间，插画为示意。鼓励仅模拟，刷新即清除，不会送达。</p>
+</details>
+<section id="book">
+<small data-en="02　/　ON THIS BROWSER">02　/　仅此浏览器</small>
+<h2 data-en="My journal">我的记忆</h2>
+<p data-en="Try a reply or save a moment. No account, upload or delivery. Visibility is a rehearsal only.">试写一封回信，或私藏此刻。无需账号，不上传、不寄出，可见范围仅供模拟。</p>
+<div class="fields">
+<label><span data-en="Write">记录类型</span><select id="kind"></select></label>
+<label><span data-en="Place · manual">手选地点</span><select id="place"></select></label>
+<label><span data-en="Visibility · demo">模拟可见范围</span><select id="scope"></select></label>
+</div>
+<label for="words" data-en="Your words · up to 800 characters">写下此刻 · 最多 800 字符</label>
+<textarea rows="4" maxlength="800" id="words"></textarea>
+<p class="note" data-en="Plain text in this browser only. People sharing this profile and other apps on this origin may read it. Avoid secrets. Clearing site data loses entries. Export before moving, then restore the JSON on the new site.">仅在当前浏览器明文保存，共用此浏览器或同源的其他应用可能读取。勿写敏感信息。清理网站数据会丢失记录，换设备或网址前请导出，在新站恢复 JSON。</p>
+<div class="actions"><button id="save" data-en="Save locally">仅存本机</button><button id="backup" data-en="Export text JSON">导出文字 JSON</button><button id="restore" data-en="Restore text JSON">恢复文字 JSON</button><input type="file" hidden id="file" accept=".json"></div>
+<p role="status" id="status"></p><div id="entries"></div>
+</section>
+<section id="join">
+<small data-en="03　/　OPEN PROJECT">03　/　开源共建</small>
+<h2 data-en="Help shape Memory Earth">一起完善记忆地球</h2>
+<p data-en="No coding needed. Tell us what you tried, expected and saw in launch comments or a public issue. Remove personal details. Suggestions are reviewed, never automatically included. GitHub sign-in is needed to post there.">不会编程也可以。在首发评论区或公开议题写下操作、期待和实际结果，请删去个人信息。建议由维护者审阅，不自动收录。GitHub 发言需登录。</p>
+<nav><a href="https://github.com/santellanlaroccoae112-sudo/memory-earth" data-en="Browse source">浏览源码</a><a href="https://github.com/santellanlaroccoae112-sudo/memory-earth/issues" data-en="Issues">公开议题</a></nav>
+<h2 data-en="Why I started">七段初心</h2>
+<p data-en="I’m still a beginner at making software.">做软件，我还是一个初学者。</p>
+<p data-en="At first I simply wondered what photo someone who had never seen snow would send me in return if I sent them a snowfall from Qingdao.">最开始，我只是在想，如果把青岛的一场雪，寄给一个从未见过雪的人，他会回我一张怎样的照片？</p>
+<p data-en="Then I thought about the moments we all have that deserve to be remembered. Some we want to share with the world. Some we want to keep to ourselves. For others, we just hope someone will understand.">后来我想，每个人都有一些值得被记住的瞬间，有些想与世界分享，有些只想留给自己，还有一些，只希望有人能懂。</p>
+<p data-en="That’s how I started making Memory Earth.">于是，我开始做《记忆地球》。</p>
+<p data-en="There’s still a lot I could do better. I hope you’ll tell me what’s missing.">它还有很多不够完美的地方，我希望你能告诉我，它还缺少什么。</p>
+<p data-en="Maybe one day, when we open this globe again, we’ll find an idea you left here, too.">也许有一天，当我们再次打开这个地球，会发现这里也有你曾经留下的想法。</p>
+<p data-en="I’d like to invite you to watch it grow with me, right from the start.">我想邀请你，从零开始，共同见证它的成长。</p>
+</section></main></html>

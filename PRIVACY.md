@@ -1,0 +1,21 @@
+# 隐私 · Privacy
+
+页面只请求本站静态文件，不接分析、登录、定位、相机或消息服务。时钟使用设备时间与浏览器时区资料。访问托管站时，服务商可收到 IP、浏览器信息与请求路径。主动点击 GitHub 链接会打开外站，发言公开。
+
+Only static site files are requested. No analytics, authentication, location, camera or messaging service. Clocks rely on device time and browser time-zone data. Hosts may receive IP, browser information and requested paths. Following GitHub links visits another site. Posts there are public.
+
+语言偏好、时间、文字、手选地点、记录类型及模拟范围明文存于 localStorage。相同来源的其他项目也可能读取，共用设备、隐私模式、存储受限或清理数据都有风险。请勿写入敏感信息。逐条删除或清除站点数据可移除本机记录，后者也可能影响同源其他项目。已下载的文件需单独删除。
+
+Language preference, timestamps, text, selected place, entry type and simulated audience use unencrypted localStorage. Other same-origin projects may access it. Shared devices, private mode, quotas and clearing data carry risks. Avoid sensitive information. Delete individual entries or clear site data, which may affect other projects on the same origin. Delete downloaded copies separately.
+
+文字日记仅导入自己保管的本版文字 JSON，最大 2 MB，确认后合并。旧服务的账号和资料不支持导入。草稿不自动保存。For the journal, only restore your own text JSON from this edition, up to 2 MB. Confirm to merge. Legacy accounts and data are unsupported. Drafts are not autosaved.
+
+## 我的实拍 · My photos
+
+只读取你在系统选择器内选定的文件。可选 JPEG、PNG、静态 WebP 和浏览器能解码的常见 HEIC，限 20 MiB、5000 万像素、单边 12000 像素。若设备不支持 HEIC，请在本机转为 JPEG。浏览器依据方向显示，缩至最长边不超过 1440 像素，转为 JPEG 后移除附加元数据。原文件名、GPS 和原文件不存储。画面本身、手填地点或心情仍可能暴露隐私。
+
+Only the file you pick is read. JPEG, PNG, still WebP and common browser-decodable HEIC containers are supported up to 20 MiB, 50 MP and 12,000 pixels per side. Convert unsupported HEIC to JPEG locally. The browser applies orientation and resizes to at most 1,440 pixels per side. Extra metadata is removed after JPEG encoding. No original filename, GPS or original file is stored. Visible details and captions can still reveal private information.
+
+点击保存才写入此来源的明文 localStorage，存缩图、配文和保存时间。上限 12 张，合计最多 300 万个 JSON 字符，实际取决于浏览器可用空间。失败不覆盖旧记录。实拍不会随文字导出。需在「我的实拍」另选导出，确认后生成未加密 JSON，含全部已存实拍、地点、心情及保存时间。仅恢复自己保管的实拍备份，最多 3.1 MB。恢复校验并重新编码后合并，画质可能变化，同时间冲突会停止。备份不替代相册原件。
+
+Save writes reduced images, captions and save times to unencrypted localStorage on this origin. Up to 12 photos and 3 million JSON characters, subject to space. Failed writes leave old records intact. Text exports omit photo entries. Separately choosing and confirming photo export downloads an unencrypted JSON containing all saved pictures, places, moods and save times. Restore only your own photo backups up to 3.1 MB. Restore validates, re-encodes and merges. Quality may change. Timestamp conflicts stop the import. Keep your originals.
