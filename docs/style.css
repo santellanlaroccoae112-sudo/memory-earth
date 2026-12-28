@@ -40,6 +40,8 @@ summary{cursor:pointer;padding:6px 0}
 #book .actions{margin:0}
 #status{color:var(--gold)}
 #entries div{padding:18px 0;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.github-join{background:var(--gold);color:#192b3b;border-radius:12px;padding:11px 16px;font-weight:700;text-align:center;text-wrap:balance;text-decoration:none}
+.github-join:hover,.github-join:focus-visible{text-decoration:underline}
 #join h2:nth-of-type(2){margin-top:2em}
 #join p:nth-last-child(2){color:var(--gold);font-weight:bold}
 @media(max-width:720px){
