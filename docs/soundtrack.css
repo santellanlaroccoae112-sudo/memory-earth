@@ -1,0 +1,200 @@
+#av {
+  max-width: 790px;
+  margin: 20px auto;
+  padding: clamp(14px, 4vw, 30px);
+  background: linear-gradient(135deg, #123448, #101f34);
+  border: 1px solid #41647b;
+  border-radius: 22px;
+  scroll-margin: 10px;
+}
+#av h2 {
+  font-size: clamp(22px, 4vw, 32px);
+}
+.avrow,
+#avList > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0;
+}
+#av button {
+  font-size: 14px;
+  padding: 8px 10px;
+}
+#avList button:first-child {
+  flex: 1;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#avSave {
+  background: var(--gold);
+  color: #12283c;
+}
+#avStatus {
+  color: var(--gold);
+  margin: 8px 0;
+}
+#stage img,
+#stage video {
+  width: 100%;
+  max-height: 370px;
+  object-fit: contain;
+  background: #071520;
+  border-radius: 14px;
+  aspect-ratio: auto;
+}
+#av audio {
+  width: 100%;
+  display: block;
+}
+#gain {
+  width: 105px;
+  vertical-align: middle;
+}
+.picks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.picks label {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #ffda9e;
+  color: #10283c;
+  font-weight: 600;
+  text-align: center;
+  padding: 12px 0;
+  margin: 0;
+  font-size: 16px;
+}
+.picks label:last-child {
+  grid-column: 1/-1;
+  background: #19394c;
+  color: white;
+}
+.picks input {
+  position: absolute;
+  inset: 0;
+  opacity: 0.001;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  font-size: 16px;
+  margin: 0;
+  padding: 0;
+}
+.picks label:focus-within {
+  outline: 2px solid white;
+}
+.picks label:has(:disabled) {
+  opacity: 0.55;
+}
+#avStatus {
+  min-height: 1.5em;
+}
+#musicLibrary {
+  background: #0a2031;
+  padding: 14px;
+  border: 1px solid #426780;
+  border-radius: 16px;
+  margin: 12px 0;
+}
+#musicLibrary .note {
+  margin: 4px 0 10px;
+}
+.songs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+#musicLibrary .songs button {
+  padding: 7px 2px;
+  line-height: 1.3;
+}
+.songs button[aria-pressed='true'],
+#use {
+  background: #ffda9e;
+  color: #12283c;
+}
+#listening,
+#chosen {
+  font-size: 14px;
+  color: #ffda9e;
+  margin-top: 8px;
+}
+#musicLibrary .avrow:has(#cancel[hidden]) {
+  display: none;
+}
+#av h2 {
+  margin: 8px 0;
+}
+#top {
+  width: 100%;
+  background: #ffda9e;
+  color: #132940;
+  font-weight: 700;
+  font-size: 17px !important;
+  scroll-margin-top: 88px;
+}
+#musicLibrary h3 {
+  font-size: 15px;
+  color: #ffda9e;
+  margin: 12px 0 6px;
+}
+#musicLibrary .songs button {
+  padding: 9px 4px;
+  overflow-wrap: anywhere;
+}
+#credits {
+  margin-top: 15px;
+  font-size: 14px;
+}
+#credits summary {
+  cursor: pointer;
+}
+#avStatus:empty {
+  display: none;
+}
+#credits span {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: #b7cad6;
+}
+#credits b {
+  display: block;
+  margin-top: 10px;
+}
+#music {
+  background: #9ce6d6;
+}
+#editor {
+  border-radius: 16px;
+  border: 1px solid #82dfd1;
+  padding: 14px;
+  background: #102c38;
+}
+#start {
+  width: 100%;
+  accent-color: #9ce6d6;
+  min-height: 40px;
+}
+#useOwn {
+  background: #9ce6d6;
+  color: #112838;
+}
+#startTime {
+  font-variant-numeric: tabular-nums;
+  color: #9ce6d6;
+}
+.picks label {
+  font-size: 14px;
+}
+#hint {
+  margin: 6px 0;
+}
+#musicLibrary .songs button {
+  font-size: 13px;
+}

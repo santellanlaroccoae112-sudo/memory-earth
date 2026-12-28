@@ -19,3 +19,9 @@ Only the file you pick is read. JPEG, PNG, still WebP and common browser-decodab
 点击保存才写入此来源的明文 localStorage，存缩图、配文和保存时间。上限 12 张，合计最多 300 万个 JSON 字符，实际取决于浏览器可用空间。失败不覆盖旧记录。实拍不会随文字导出。需在「我的实拍」另选导出，确认后生成未加密 JSON，含全部已存实拍、地点、心情及保存时间。仅恢复自己保管的实拍备份，最多 3.1 MB。恢复校验并重新编码后合并，画质可能变化，同时间冲突会停止。备份不替代相册原件。
 
 Save writes reduced images, captions and save times to unencrypted localStorage on this origin. Up to 12 photos and 3 million JSON characters, subject to space. Failed writes leave old records intact. Text exports omit photo entries. Separately choosing and confirming photo export downloads an unencrypted JSON containing all saved pictures, places, moods and save times. Restore only your own photo backups up to 3.1 MB. Restore validates, re-encodes and merges. Quality may change. Timestamp conflicts stop the import. Keep your originals.
+
+## 留声册 · Soundtrack album
+
+照片沿用实拍缩图处理。私藏时，配文、起点、完整音频或视频（可能含位置等元数据）保存在本站来源的未加密 IndexedDB，受上述同源和清理风险影响。自选音频最多 48 MiB、视频 40 MiB，单窗口按 128 MiB 总量检查。删除实拍与删除留声册副本相互独立。仅使用有权使用的文件。试听内置曲目按需请求本站固定 MP3，托管方能看到曲目路径。个人文件与文件名不会上传。
+
+Photos follow the same resizing process. Save stores captions, start offsets and full audio or video (possibly including location metadata) in unencrypted same-origin IndexedDB with the same access and clearing risks. Limits are 48 MiB per audio file and 40 MiB per video, with a 128 MiB total check per window. Delete album copies separately from My photos. Use authorized files only. Built-in previews request fixed MP3 paths visible to the host. Personal files and filenames stay local.

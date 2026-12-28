@@ -3,12 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; script-src 'self'; style-src 'self'; media-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>记忆地球 · Memory Earth</title>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:,">
 <script defer src="app.js"></script>
-<script defer src="photos.js"></script>
+<script defer src="photos.js?v=2"></script>
+<link rel="stylesheet" href="soundtrack.css">
+<script defer src="soundtrack.js"></script>
 <header><strong>◎　<span data-en="Memory Earth">记忆地球</span></strong><nav>
 <a href="#book" data-en="Journal">私藏</a>
 <a href="#join" data-en="Join in">一起完善</a>
@@ -19,6 +21,7 @@
 <h1 data-en="One moment, two skies.">不同地方的同一刻</h1>
 <p data-en="What does this moment look like where you are?">此刻，你的窗外是什么样子？</p>
 <a class="peek" href="#examples" data-en="Explore two sample windows ↓">看看两扇示例窗 ↓</a>
+<a class="peek" href="#av" data-en="Photo music &amp; video ↓">照片配乐与视频 ↓</a>
 </div>
 <div class="orbit"><canvas width="600" height="600" tabindex="0" id="earth" aria-label="拖动地球，点光点或用左右键切换城市" data-label="Drag globe, tap a light or use left/right keys to change city"></canvas>
 <small data-en="Drag · tap lights · ← →">拖动 · 点光点 · ← →</small></div>
@@ -35,7 +38,7 @@
 </div>
 <div class="caption">
 <small id="moment"></small><time id="localNow"></time>
-<div id="tools" hidden><button id="change" data-en="Replace">换图</button> <button id="remove" data-en="Remove preview">移除预览</button></div>
+<div id="tools" hidden><button id="scorePhoto" data-en="Add music">给这张配乐</button> <button id="change" data-en="Replace">换图</button> <button id="remove" data-en="Remove preview">移除预览</button></div>
 <label><span data-en="Place · enter manually">地点 · 自己填写</span><input id="where" autocomplete="off" maxlength="60"></label>
 <label><span data-en="How do you feel?">此刻的心情</span><textarea id="mood" rows="2" maxlength="300" autocomplete="off"></textarea></label>
 <div class="actions"><button id="keep" data-en="Save on this device" disabled>仅存本机</button><button id="resetShot" hidden data-en="Back to saved">返回已存实拍</button></div>
@@ -47,6 +50,68 @@
 <p class="note" data-en="JPEG, PNG, WebP or supported HEIC · up to 20 MiB, 50 MP and 12,000 px per side. Saves a smaller JPEG. Up to 12 photos, subject to space. Export photos separately before clearing data.">支持 JPEG、PNG、WebP 和可解码的 HEIC，限 20 MiB、5000 万像素、单边 12000 像素。保存为缩小的 JPEG。最多 12 张，受可用空间限制。清理数据前请单独导出照片。</p>
 <div class="actions"><button id="photoExport" data-en="Export photos & captions">导出实拍与配文</button><button id="photoRestore" data-en="Restore photos">恢复实拍</button><input id="photoFile" hidden type="file" accept=".json"></div>
 <p role="status" id="albumStatus"></p><div id="album"></div></details>
+<section id="av">
+<h2 data-en="A song for this photo">给这张照片，选一首歌</h2>
+
+<p class="note" data-en="Private on this browser. Photos are resized. Full audio and video files may include metadata. Not included in JSON backups.">仅私藏在此浏览器。照片会缩小，音视频保留完整文件，可能含隐私元数据。留声册不含在 JSON 备份中。</p>
+<div class="picks">
+<label><span data-en="Change photo">选 / 换照片</span><input id="stillFile" type="file" accept="image/*"></label>
+<label id="music"><span data-en="Use my own music">用自己的音乐</span><input id="songFile" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac"></label>
+<label><span data-en="Video ≤15s">选视频 ≤15秒</span><input id="filmFile" type="file" accept="video/*"></label>
+</div>
+<p id="hint" class="note" data-en="Choose a photo, then select a downloaded MP3 or M4A in Files. Use your own or licensed audio. Streaming app downloads may be locked.">先选照片，再从「文件」选已下载且有权使用的 MP3 或 M4A。音乐软件内的缓存可能无法选择。</p>
+<section id="editor" hidden>
+<b data-en="Start from">从这里开始</b>　<output id="startTime"></output>
+<input type="range" min="0" step="1" id="start" aria-label="起点 Start">
+<p class="note" data-en="Drag to choose a start. Plays to the end. Saving keeps the entire file in this browser.">拖动选起点，播放至曲末。私藏时整首文件仅存在此浏览器。</p>
+<div class="avrow"><button id="tryOwn"></button><button id="useOwn" data-en="Use on photo">应用到照片</button><button id="cancelOwn" data-en="Cancel">取消</button></div></section>
+<p role="status" id="avStatus" aria-live="polite"></p>
+<section id="musicLibrary">
+<strong data-en="12 free tracks · tap to listen">12 首免费配乐 · 点曲名试听</strong>
+<p class="note" data-en="Pick a photo first to apply music.">先选照片，试听后点「用到这张照片」。</p>
+<button id="top" data-key="song0"></button>
+<div id="listening" role="status"></div>
+<div class="avrow"><button id="use" hidden data-en="Use on this photo">用到这张照片</button><button id="pause" hidden></button><button id="cancel" hidden data-en="Cancel">取消试听</button></div>
+<div id="chosen"></div><small>Kevin MacLeod · CC BY 4.0</small>
+<h3 data-en="Daily life & travel">生活与旅行</h3><div class="songs">
+<button data-key="song1"></button>
+<button data-key="song5"></button>
+<button data-key="song10"></button>
+<button data-key="song11"></button></div>
+<h3 data-en="Rain & memories">雨窗与想念</h3><div class="songs">
+<button data-key="song2"></button>
+<button data-key="song3"></button>
+<button data-key="song4"></button></div>
+<h3 data-en="Coffee & nights">咖啡与夜色</h3><div class="songs">
+<button data-key="song6"></button>
+<button data-key="song7"></button>
+<button data-key="song8"></button>
+<button data-key="song9"></button></div>
+<details id="credits"><summary data-en="Music credits and license">曲目署名与许可</summary><p>Kevin MacLeod (incompetech.com) · <b>CC BY 4.0</b> <span>https://creativecommons.org/licenses/by/4.0/</span></p><p data-en="Excerpts, fades, level adjustment and mono MP3 conversion. Keep credits when sharing.">下列作品均截取片段、淡入淡出、调整音量并转为单声道 MP3。再分享请保留署名和许可。</p><b>Carefree</b> <span>https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400037</span><br>
+<b>Monkeys Spinning Monkeys</b> <span>https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400011</span><br>
+<b>Heartbreaking</b> <span>https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100208</span><br>
+<b>Windswept</b> <span>https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100757</span><br>
+<b>Dream Culture</b> <span>https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300046</span><br>
+<b>Inspired</b> <span>https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600022</span><br>
+<b>Bossa Antigua</b> <span>https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700069</span><br>
+<b>Easy Lemon</b> <span>https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200076</span><br>
+<b>Airport Lounge</b> <span>https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100806</span><br>
+<b>Wallpaper</b> <span>https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100843</span><br>
+<b>Life of Riley</b> <span>https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400054</span><br>
+<b>Daily Beetle</b> <span>https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500025</span><br></details></section>
+<div id="cut" hidden>
+<div id="stage"></div>
+<div id="tracks" class="avrow"><button id="editOwn" hidden data-en="Change start">调整起点</button><button id="silent" data-en="Remove audio">无配乐</button></div>
+<div class="avrow" id="mix"><button id="play"></button><button id="mute"></button><label><span data-en="Volume">音量</span> <input type="range" id="gain" min="0" max="100" value="65"></label></div>
+<label for="avText" data-en="A private line">写给自己的话</label><textarea id="avText" rows="2" maxlength="300"></textarea>
+<div class="avrow"><button id="avSave" data-en="Save privately">私藏这一刻</button><button id="avClear" data-en="Close draft">关闭草稿</button></div>
+</div>
+
+<p class="note" data-en="Only videos have a 15s limit. If the picker fails in WeChat, open in Safari or Chrome and use a JPG and a local MP3/M4A in Files.">仅视频限 15 秒。微信选不了？点右上角「…」用浏览器打开，从「文件」选已下载的 MP3 或 M4A。照片可用 JPG。</p>
+
+<h3 data-en="My saved sounds & films">我的留声册</h3><div id="avList"></div>
+<p class="note" data-en="Audio and video stay in this browser, outside existing JSON backups. Keep originals. Clearing site storage removes saved items.">留声册独立保存在此浏览器，不随原图文 JSON 备份。请保留原件，清理网站数据会丢失私藏。</p>
+</section>
 <details id="examples"><summary data-en="Two sample windows · Qingdao and beyond">两扇示例窗 · 从青岛出发</summary>
 <label for="city" data-en="Other window">另一扇窗</label> <select id="city"></select>
 <div class="bar"><span data-en="Fiction · local demo only">虚构示例 · 互动仅在本机</span><span id="now"></span></div>

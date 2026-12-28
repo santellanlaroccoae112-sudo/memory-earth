@@ -136,6 +136,11 @@
       image.removeAttribute('src');
     }
   }
+  // The soundtrack album uses the same size, orientation and metadata rules.
+  window.prepareSoundtrackPhoto = async file => {
+    if (file.size > 20*1024*1024) throw Error('size');
+    return encode(new Uint8Array(await file.arrayBuffer()));
+  };
   const packPhotos=items=>JSON.stringify({format:photoKey,items});
   function parse(raw) {
     check(raw.length<=maxChars);
