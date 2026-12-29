@@ -9,3 +9,7 @@ Original project code, documentation, bilingual origin story and example texts a
 用户选取的实拍和配文只在其设备处理，不属于本仓库，也不因使用本项目而获得 MIT 许可。Photos and captions chosen by users are processed on their device, are not part of the repository and are not licensed under MIT by using this project.
 
 [12 首配乐及剪辑说明 · Music credits and edits](MUSIC.md) © Kevin MacLeod (incompetech.com), CC BY 4.0。音频不适用 MIT。MIT excludes these tracks and all user-selected media.
+
+`.github/preview.webp` 是使用空白浏览器会话和虚构示例制作的脱敏界面预览图，按 MIT 提供。
+
+`.github/preview.webp` is a desensitized UI illustration made with a fresh browser session and fictional examples. It is licensed under MIT.

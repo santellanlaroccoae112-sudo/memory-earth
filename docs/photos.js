@@ -268,6 +268,7 @@
     a.href=URL.createObjectURL(new Blob([packPhotos(saved)],{type:'application/json'}));
     a.download='memory-earth-photos-'+Date.now()+'.json';
     a.click();
+    if(wechat) report('已请求下载。微信可能拦截下载，可在系统浏览器中打开。','Download requested. WeChat may block downloads. Try opening in your system browser.');
     setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   };
   $('photoRestore').onclick=()=>$('photoFile').click();
@@ -281,19 +282,31 @@
       check(file.size<=3100000);
       const items=parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
       const fresh=[];
+      let skipped=0;
       for(const item of items) {
-        const old=saved.find(x=>x.date===item.date);
+        if(saved.some(x=>x.date===item.date)) {
+          skipped++;
+          continue;
+        }
         const binary=atob(item.pic.slice(jpeg.length));
-        const clean=await encode(Uint8Array.from(binary,c=>c.charCodeAt(0)),true);
-        if(old) {
-          check(old.where===item.where && old.mood===item.mood && (old.pic===item.pic || old.pic===clean));
-        } else fresh.push({...item,pic:clean});
+        const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+        const clean=await encode(bytes, true);
+        fresh.push({...item,pic:clean});
       }
-      if(!fresh.length) return report('没有新增实拍。','No new photos.');
-      if(!confirm(t('合并 '+fresh.length+' 张实拍及配文？只存本机。','Merge '+fresh.length+' photos and captions locally?'))) return report('已取消。','Cancelled.');
+      if(!fresh.length) {
+        if(skipped) return report('没有新增实拍，已跳过 '+skipped+' 张已存在。','No new photos. Skipped '+skipped+' existing.');
+        return report('没有新增实拍。','No new photos.');
+      }
+      if(saved.length+fresh.length>12)
+        return report('恢复后将超过 12 张上限（当前 '+saved.length+' 张，新增 '+fresh.length+' 张）。请先删除部分旧实拍。','Restoring would exceed the 12-photo limit ('+saved.length+' saved + '+fresh.length+' new). Delete some first.');
+      const message=skipped
+        ? t('合并 '+fresh.length+' 张实拍（跳过 '+skipped+' 张已存在）？只存本机。','Merge '+fresh.length+' photos (skipping '+skipped+' existing) locally?')
+        : t('合并 '+fresh.length+' 张实拍及配文？只存本机。','Merge '+fresh.length+' photos and captions locally?');
+      if(!confirm(message)) return report('已取消。','Cancelled.');
       if(write([...fresh,...saved])) {
         show(saved[0]);
-        report('实拍已恢复。','Photos restored.');
+        if(skipped) report('已恢复 '+fresh.length+' 张，跳过 '+skipped+' 张已存在。','Restored '+fresh.length+', skipped '+skipped+' existing.');
+        else report('已恢复 '+fresh.length+' 张实拍。','Restored '+fresh.length+' photos.');
       }
     } catch { report('实拍备份无效、过大或记录冲突。未更改。','Invalid, oversized or conflicting photo backup. No changes.'); }
     finally { working(false); }

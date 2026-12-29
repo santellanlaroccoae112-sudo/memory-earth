@@ -7,7 +7,10 @@ import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parents[1]
 docs = root / 'docs'
-for path in [*root.rglob('*.md'), *(p for p in docs.rglob('*') if p.suffix.lower() in {'.html', '.js', '.css', '.svg'})]:
+scanned = set(root.rglob('*.md'))
+scanned.update(p for p in docs.rglob('*') if p.suffix.lower() in {'.html', '.js', '.css', '.svg'})
+scanned.update(p for p in (root / '.github').rglob('*') if p.suffix.lower() in {'.yml', '.yaml', '.md'})
+for path in scanned:
     content = path.read_text().casefold()
     assert '\u9752\u5c9b' not in content and ('qing' + 'dao') not in content, path
 files = {'.nojekyll', 'index.html', 'app.js', 'photos.js', 'style.css', 'bay.svg', 'rail.svg', 'coast.svg'}
@@ -41,7 +44,7 @@ html = (docs / 'index.html').read_text()
 Page().feed(html)
 assert {repo, repo+'/issues'} <= links
 assets = {x for x in files if x.endswith(('.css', '.js'))}
-versioned = {x + '?v=3' for x in assets}
+versioned = {x + '?v=4' for x in assets}
 assert versioned <= links
 assert all(x in (files - assets) or x in versioned or x == 'data:,' or x in (repo, repo+'/issues') or
            (x.startswith('#') and x[1:] in ids) for x in links)

@@ -198,3 +198,17 @@
 #musicLibrary .songs button {
   font-size: 13px;
 }
+#previewBar {
+  position: sticky;
+  bottom: 8px;
+  z-index: 4;
+  background: #0c273be8;
+  border: 1px solid #59829d;
+  border-radius: 14px;
+  padding: 8px 10px;
+  margin-top: 10px;
+  box-shadow: 0 8px 24px #040d1688;
+}
+#previewBar .avrow {
+  margin: 6px 0 0;
+}

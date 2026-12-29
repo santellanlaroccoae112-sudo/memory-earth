@@ -84,6 +84,7 @@ function render() {
   $('status').textContent = locked ? t('存储不可用或数据异常，已暂停写入。','Storage unavailable or invalid. Saving paused.') : '';
 }
 $('lang').onclick = ()=>{
+  $('ideaStatus').textContent = '';
   en = !en;
   try {localStorage.setItem(key+'-lang',en?'en':'zh');} catch {}
   render();
@@ -166,6 +167,7 @@ $('backup').onclick = ()=>{
   a.href = URL.createObjectURL(new Blob([pack(entries)],{type:'application/json'}));
   a.download = 'memory-earth-'+Date.now()+'.json';
   a.click();
+  if(wechat) $('status').textContent = t('已请求下载。微信可能拦截下载，可先点「一键复制备份文本」或在系统浏览器中打开。', 'Download requested. WeChat may block downloads. Try Copy backup text or your system browser.');
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
 $('restore').onclick = ()=>$('file').click();
