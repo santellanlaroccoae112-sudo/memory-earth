@@ -22,7 +22,7 @@
   font-size: 14px;
   padding: 8px 10px;
 }
-#avList button:first-child {
+#avList button:first-of-type {
   flex: 1;
   text-align: left;
   overflow-wrap: anywhere;
@@ -179,7 +179,7 @@
 #start {
   width: 100%;
   accent-color: #9ce6d6;
-  min-height: 40px;
+  min-height: 44px;
 }
 #useOwn {
   background: #9ce6d6;

@@ -62,7 +62,7 @@
       } else fail();
       return 'image/webp';
     }
-    if(tag(4)==='ftyp' && ['heic','heix','mif1','hevc','hevx'].includes(tag(8))) {
+    if(tag(4)==='ftyp' && ['heic','heix','mif1','hevc','hevx','avif'].includes(tag(8))) {
       let found=false;
       function boxes(start,end,level) {
         for(let i=start;i<end;) {
@@ -85,7 +85,7 @@
       }
       boxes(0,bytes.length,0);
       check(found);
-      return 'image/heic';
+      return tag(8)==='avif'?'image/avif':'image/heic';
     }
     fail();
   }
@@ -240,7 +240,7 @@
       say('已去除原图元数据。保存会新增一条记录。','Original metadata discarded. Saving adds a new entry.');
     } catch(err) {
       if(err.message==='size') say('图片过大。请选择 20 MiB、5000 万像素、单边 12000 像素以内的图片。','Too large. Limit 20 MiB, 50 MP and 12,000 px per side.');
-      else if(err.message==='heic') say('此浏览器无法解码 HEIC，请先在设备上转为 JPEG。','This browser cannot decode HEIC. Convert to JPEG on your device.');
+      else if(err.message==='heic') say('此浏览器无法解码 HEIC，可选截图或先转为 JPEG。','This browser cannot decode HEIC. Use a screenshot or convert to JPEG.');
       else say('图片损坏或格式不支持，请选 JPEG、PNG、静态 WebP，或将 HEIC 转为 JPEG。','Invalid or unsupported image. Try JPEG, PNG or still WebP. Convert HEIC to JPEG if needed.');
     } finally { working(false); }
   };
@@ -252,6 +252,7 @@
   };
   $('keep').onclick=()=>{
     if(!preview || busy) return;
+    persistOnce('photo');
     let date=Date.now();
     while(saved.some(x=>x.date===date)) date++;
     const x={date,where:$('where').value.trim(),mood:$('mood').value.trim(),pic:preview};
