@@ -1,0 +1,13 @@
+name: 配乐与文案 · Music and copy
+description: 推荐一种氛围或改一句话 · Suggest a mood or wording
+body:
+  - type: markdown
+    attributes:
+      value: 这里是公开讨论，请勿上传私人文件或填写个人信息。 · This is public. Leave out private files and personal details.
+  - type: textarea
+    id: feedback
+    attributes:
+      label: 想改哪里？ · What would you change?
+      placeholder: 曲名或原句 → 建议 · Track or phrase → suggestion
+    validations:
+      required: true

@@ -117,6 +117,8 @@
   function stopOwn() {
     if (pending) {
       pending.audio.pause();
+      pending.audio.removeAttribute('src');
+      pending.audio.load();
       pending.audio.remove();
       URL.revokeObjectURL(pending.url);
       pending = null;
@@ -203,13 +205,17 @@
     $('hint').hidden = !!d?.video;
 
     stopPreview();
-    player?.pause();
+    if (player) {
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+    }
     player = null;
+    $('stage').replaceChildren();
     urls.forEach(URL.revokeObjectURL);
     urls = [];
     draft = d;
     showChoice();
-    $('stage').replaceChildren();
     $('cut').hidden = !d;
     $('music').hidden = !!d?.video;
     if (!d) return;
@@ -295,9 +301,11 @@
       '试听加载失败，请检查网络后重试，或选择本地音乐。',
       'Preview unavailable. Check your connection and retry, or choose local music.',
     );
+    showChoice();
   };
   const title = (k) => tr(...titles[k]);
   function showChoice() {
+    $('previewBar').hidden = !preview && !$('listening').textContent;
     $('musicLibrary').hidden = !!draft?.video;
     $('chosen').textContent =
       tr('当前 · ', 'Selected · ') +
@@ -341,7 +349,6 @@
   function listen(key) {
     if (!Object.hasOwn(titles, key)) return;
     if (busy) return;
-    if (key !== 'song0') $('top').scrollIntoView({ block: 'start' });
     stopOwn();
     stopPreview();
     player?.pause();
@@ -406,13 +413,6 @@
       'Applied. Press Play, then save privately.',
     );
   };
-  $('av').addEventListener(
-    'click',
-    (e) => {
-      if (!e.target.closest('#musicLibrary')) stopPreview();
-    },
-    true,
-  );
   addEventListener('pagehide', stopPreview);
   addEventListener('languagechange-local', () => {
     stopPreview();
@@ -477,7 +477,9 @@
         throw Error();
       return m.duration;
     } finally {
+      m.pause?.();
       m.removeAttribute('src');
+      if (kind !== 'picture') m.load();
       URL.revokeObjectURL(path);
     }
   }

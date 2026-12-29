@@ -1,0 +1,13 @@
+name: 提个想法 · Feature idea
+description: 希望下一版能做什么？ · What would you like to do?
+body:
+  - type: markdown
+    attributes:
+      value: 这里是公开讨论，请勿上传私人文件或填写个人信息。 · This is public. Leave out private files and personal details.
+  - type: textarea
+    id: feedback
+    attributes:
+      label: 你的想法 · Your idea
+      placeholder: 我想在……时，可以…… · When I … I want to …
+    validations:
+      required: true

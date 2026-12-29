@@ -5,12 +5,12 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; script-src 'self'; style-src 'self'; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>记忆地球 · Memory Earth</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <link rel="icon" href="data:,">
-<script defer src="app.js?v=3"></script>
-<script defer src="photos.js?v=3"></script>
-<link rel="stylesheet" href="soundtrack.css?v=3">
-<script defer src="soundtrack.js?v=3"></script>
+<script defer src="app.js?v=4"></script>
+<script defer src="photos.js?v=4"></script>
+<link rel="stylesheet" href="soundtrack.css?v=4">
+<script defer src="soundtrack.js?v=4"></script>
 <aside id="wechatBar" hidden><span data-en="Trouble picking photos, playing music or saving backups in WeChat? Tap … at top right and open in your system browser.">微信里选不了照片、听不到声音或存不了备份？轻点右上角「…」，用系统浏览器打开试试。</span> <button id="dismiss" data-en="Close">关闭</button></aside>
 <header><strong>◎　<span data-en="Memory Earth">记忆地球</span></strong><nav>
 <a href="#book" data-en="Journal">私藏</a>
@@ -91,8 +91,6 @@
 <strong data-en="12 free tracks · tap to listen">12 首免费配乐 · 点曲名试听</strong>
 <p class="note" data-en="Pick a photo first to apply music.">先选照片，试听后点「用到这张照片」。</p>
 <button id="top" data-key="song0"></button>
-<div id="listening" role="status"></div>
-<div class="avrow"><button id="use" hidden data-en="Use on this photo">用到这张照片</button><button id="pause" hidden></button><button id="cancel" hidden data-en="Cancel">取消试听</button></div>
 <div id="chosen"></div><small>Kevin MacLeod · CC BY 4.0</small>
 <h3 data-en="Daily life & travel">生活与旅行</h3><div class="songs">
 <button data-key="song1"></button>
@@ -108,6 +106,10 @@
 <button data-key="song7"></button>
 <button data-key="song8"></button>
 <button data-key="song9"></button></div>
+<div id="previewBar" hidden>
+<div id="listening" role="status"></div>
+<div class="avrow"><button id="use" hidden data-en="Use on this photo">用到这张照片</button><button id="pause" hidden></button><button id="cancel" hidden data-en="Cancel">取消试听</button></div>
+</div>
 <details id="credits"><summary data-en="Music credits and license">曲目署名与许可</summary><p>Kevin MacLeod (incompetech.com) · <b>CC BY 4.0</b> <span>https://creativecommons.org/licenses/by/4.0/</span></p><p data-en="Excerpts, fades, level adjustment and mono MP3 conversion. Keep credits when sharing.">下列作品均截取片段、淡入淡出、调整音量并转为单声道 MP3。再分享请保留署名和许可。</p><b>Carefree</b> <span>https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400037</span><br>
 <b>Monkeys Spinning Monkeys</b> <span>https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400011</span><br>
 <b>Heartbreaking</b> <span>https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100208</span><br>

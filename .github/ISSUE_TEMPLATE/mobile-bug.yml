@@ -1,0 +1,18 @@
+name: 手机问题 · Mobile bug
+description: 记录一次不顺手的操作 · Report a mobile problem
+body:
+  - type: markdown
+    attributes:
+      value: 这里是公开讨论，请勿上传私人文件或填写个人信息。 · This is public. Leave out private files and personal details.
+  - type: textarea
+    id: feedback
+    attributes:
+      label: 发生了什么？ · What happened?
+      placeholder: 我点了……期待……实际…… · I tapped … expected … saw …
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 手机与浏览器（选填） · Phone and browser (optional)
+      placeholder: iPhone Safari / Android 微信 WeChat

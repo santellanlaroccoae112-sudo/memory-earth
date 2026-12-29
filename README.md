@@ -1,34 +1,81 @@
 # 记忆地球 · Memory Earth
 
-[打开记忆地球 · Open Memory Earth](https://santellanlaroccoae112-sudo.github.io/memory-earth/) · [一起完善 · Issues](https://github.com/santellanlaroccoae112-sudo/memory-earth/issues)
+[![Try Live](.github/try-live.svg)](https://santellanlaroccoae112-sudo.github.io/memory-earth/) [![Share an Idea](.github/share-an_idea.svg)](https://github.com/santellanlaroccoae112-sudo/memory-earth/issues/new/choose) [![License: MIT](.github/license-mit.svg)](LICENSE)
 
-点首页「添加我的实拍」，从相册或电脑选择自己的照片。系统选择器可能提供拍照选项。预览后可换图、移除、手填地点和心情，点「仅存本机」。刷新看最新一张，展开「我的实拍」查看、删除或单独备份。换图和修改配文后保存会新增，移除预览不会删除已存记录。首页示例窗里的插画与回信均虚构。
+**如果收到一场雪，你会回寄怎样的窗景？**<br>
+**If someone sent you snow, what would you send back from your window?**
 
-Choose **Add your own photo** to pick a picture from your device. Your system may offer a camera option. Preview, replace or remove it, add a place and mood, then save locally. Reload for the latest photo. Expand My photos to view, delete or back up. Edits save as new entries. Removing a preview does not delete stored entries. Sample windows are optional fiction.
+![记忆地球手机端预览 · Memory Earth Mobile Preview](.github/preview.webp)
 
-把我们这里的一场雪寄给从未见过雪的人，你希望收到什么？拖动地球，用左右键或菜单换城市，比较同一时刻的当地时间。展开示例回信，给一个故事鼓励，再为自己写下一刻。浏览和体验不需要登录或安装。浏览器语言为中文时默认中文，其他语言默认英文，可随时切换。
+## 为什么做这颗地球 · How it began
 
-What would you send back for a snowfall where we are? Drag the globe, use arrow keys or pick a city to compare local clocks. Read a sample reply, cheer a story and keep a moment. No sign-in or installation for browsing or trying the site. Chinese browsers start in Chinese, others in English. Switch anytime.
+做软件，我还是一个初学者。
 
-**本机体验 · Local demo**　人物、故事、插画与回信是示例。鼓励刷新即消失，模拟公开或回信不会送达。明文记录限当前浏览器和站点来源，文字最多 300 条，每条 800 个 UTF-16 单元。换网址、设备或清除数据前导出 JSON，在新站恢复，重复项跳过。无真实账号、照片上传、私信或同步。
+最开始，我只是在想，如果把我们这里的一场雪，寄给一个从未见过雪的人，他会回我一张怎样的照片？
 
-Characters, illustrations, stories and replies are fictional. Cheers reset on reload. Visibility and delivery are simulated. Plaintext entries stay in this browser and origin. Journal limit 300 entries of 800 UTF-16 units each. Before clearing data or switching origins or devices, export JSON and restore it at the destination. Exact duplicates are skipped. No accounts, uploads, inbox or sync.
+后来我想，每个人都有一些值得被记住的瞬间，有些想与世界分享，有些只想留给自己，还有一些，只希望有人能懂。
 
-## 本地运行 · Local use
+于是，我开始做《记忆地球》。
 
-Python 3.9+ and Node.js 18+ for checks. 静态页面只需现代浏览器。Run from the repository root.
+它还有很多不够完美的地方，我希望你能告诉我，它还缺少什么。
+
+也许有一天，当我们再次打开这个地球，会发现这里也有你曾经留下的想法。
+
+我想邀请你，从零开始，共同见证它的成长。
+
+I’m still a beginner at making software.
+
+At first I simply wondered what photo someone who had never seen snow would send me in return if I sent them a snowfall from where we are.
+
+Then I thought about the moments we all have that deserve to be remembered. Some we want to share with the world. Some we want to keep to ourselves. For others, we just hope someone will understand.
+
+That’s how I started making Memory Earth.
+
+There’s still a lot I could do better. I hope you’ll tell me what’s missing.
+
+Maybe one day, when we open this globe again, we’ll find an idea you left here, too.
+
+I’d like to invite you to watch it grow with me, right from the start.
+
+## 现在可以做什么 · Try it today
+
+- **留下一张实拍**　选照片，手填地点和心情。浏览器缩图并移除 EXIF（含 GPS）。画面里能认出的位置仍然可见。<br>
+  **Keep a photo** with a place and mood you type yourself. Resizing strips EXIF and GPS tags. Visible landmarks remain.
+- **给照片配乐**　试听 [12 首免费配乐](MUSIC.md)，或选自己的音乐，拖动滑块选起点。留声册也能保存最长 15 秒的原声视频。<br>
+  **Score a photo** with one of 12 free tracks or choose where your own music begins. Save videos up to 15 seconds with their original sound.
+- **看看另一扇窗**　拖动地球切换城市，对照两扇虚构示例窗的当地时间。回信和鼓励只在本机演示。<br>
+  **Turn the globe** to compare local times in two fictional windows. Replies and cheers are local simulations.
+- **自己保管记录**　无需账号，不上传。记录以明文留在当前浏览器。文字和实拍分别导出 JSON，文字还可复制备份。留声册不含在备份里，请保留原件。<br>
+  **Keep your records locally.** No account or uploads. Browser storage is unencrypted. Export journal and photo JSON separately or copy a text backup. Keep your originals because backups exclude the soundtrack album.
+
+## 不写代码也能参与 · No coding needed
+
+[提个想法 · Feature idea](https://github.com/santellanlaroccoae112-sudo/memory-earth/issues/new?template=feature-idea.yml) · [手机问题 · Mobile bug](https://github.com/santellanlaroccoae112-sudo/memory-earth/issues/new?template=mobile-bug.yml) · [配乐与文案 · Music and copy](https://github.com/santellanlaroccoae112-sudo/memory-earth/issues/new?template=music-and-copy.yml)
+
+没有 GitHub 账号？在[一起完善](https://santellanlaroccoae112-sudo.github.io/memory-earth/#join)复制建议，粘贴到首发视频评论区。写下点了哪里、期待什么、实际看到了什么。请勿公开照片、备份或个人信息。
+
+No GitHub account? Copy a suggestion from [Join](https://santellanlaroccoae112-sudo.github.io/memory-earth/#join) into the launch video comments. Tell us what you tapped, expected and saw. Keep personal details, photos and backups private.
+
+## 本地开发 · For developers
+
+需要 Git、Python 3.9+ 和 Node 18+。无需构建或安装项目依赖。<br>
+Use Git, Python 3.9+ and Node 18+. No build or package installation.
 
 ```sh
+git clone https://github.com/santellanlaroccoae112-sudo/memory-earth.git && cd memory-earth
 python3 tests/check.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-打开 / Open http://127.0.0.1:8000/ . Publish only `docs/` under the project path. 无构建、无第三方依赖。No build or third-party runtime.
+打开 / Open [localhost](http://127.0.0.1:8000/). 仅发布 `docs/` · Publish only `docs/`.
 
-[参与 · Contribute](CONTRIBUTING.md) · [隐私 · Privacy](PRIVACY.md) · [素材 · Credits](NOTICE.md) · [MIT](LICENSE) · [变更 · Changes](CHANGELOG.md) · [首发 · Launch](LAUNCH.md) · [维护 · Maintain](MAINTAIN.md)
+**Good First Issues** · 检查窄屏按钮换行、补充键盘操作测试、润色双语提示。<br>
+Try checking button wrapping on narrow screens, adding keyboard tests or improving bilingual prompts.
 
-## 留声册 · Soundtrack album
+## 文档与许可 · Docs and licensing
 
-选照片 → 用自己的音乐 → 从文件选 MP3/M4A → 拖动起点试听 → 应用到照片 → 私藏。也可选 [12 首配乐](MUSIC.md)，或保存最长 15 秒的原声视频。影音仅在当前浏览器保存，不含在旧备份内。请保留原件并阅读[隐私说明](PRIVACY.md)。
+代码、原创 SVG 和脱敏界面预览图采用 [MIT](LICENSE)。Kevin MacLeod 的 12 首配乐采用 CC BY 4.0，再分享时请保留[曲目署名与许可](MUSIC.md)。用户本机照片、音频和视频不在 MIT 授权范围内。
 
-Choose a photo → Use my own music → select an MP3/M4A in Files → set a start and preview → apply and save. Alternatively choose a [built-in track](MUSIC.md) or a video up to 15 seconds with its own sound. Keep original files. Browser-only album entries are excluded from JSON backups.
+[MIT](LICENSE) covers the code, original SVGs and desensitized UI preview. The 12 Kevin MacLeod tracks use CC BY 4.0. Keep the [music credits and license](MUSIC.md) when sharing. MIT excludes users’ local photos, audio and videos.
+
+[参与 · Contribute](CONTRIBUTING.md) · [隐私 · Privacy](PRIVACY.md) · [素材 · Notice](NOTICE.md) · [变更 · Changes](CHANGELOG.md) · [首发 · Launch](LAUNCH.md) · [维护 · Maintain](MAINTAIN.md)

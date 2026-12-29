@@ -16,9 +16,9 @@ Language preference, timestamps, text, selected place, entry type and simulated 
 
 Only the file you pick is read. JPEG, PNG, still WebP and common browser-decodable HEIC containers are supported up to 20 MiB, 50 MP and 12,000 pixels per side. Convert unsupported HEIC to JPEG locally. The browser applies orientation and resizes to at most 1,440 pixels per side. Extra metadata is removed after JPEG encoding. No original filename, GPS or original file is stored. Visible details and captions can still reveal private information.
 
-点击保存才写入此来源的明文 localStorage，存缩图、配文和保存时间。上限 12 张，合计最多 300 万个 JSON 字符，实际取决于浏览器可用空间。失败不覆盖旧记录。实拍不会随文字导出。需在「我的实拍」另选导出，确认后生成未加密 JSON，含全部已存实拍、地点、心情及保存时间。仅恢复自己保管的实拍备份，最多 3.1 MB。恢复校验并重新编码后合并，画质可能变化，同时间冲突会停止。备份不替代相册原件。
+点击保存才写入此来源的明文 localStorage，存缩图、配文和保存时间。上限 12 张，合计最多 300 万个 JSON 字符，实际取决于浏览器可用空间。失败不覆盖旧记录。实拍不会随文字导出。需在「我的实拍」另选导出，确认后生成未加密 JSON，含全部已存实拍、地点、心情及保存时间。仅恢复自己保管的实拍备份，最多 3.1 MB。恢复时跳过与本机已存实拍时间戳相同的记录，保留本机版本。新增照片经校验和重新编码后合并，画质可能变化。完成后提示恢复数量，有跳过时同时提示跳过数量。备份不替代相册原件。
 
-Save writes reduced images, captions and save times to unencrypted localStorage on this origin. Up to 12 photos and 3 million JSON characters, subject to space. Failed writes leave old records intact. Text exports omit photo entries. Separately choosing and confirming photo export downloads an unencrypted JSON containing all saved pictures, places, moods and save times. Restore only your own photo backups up to 3.1 MB. Restore validates, re-encodes and merges. Quality may change. Timestamp conflicts stop the import. Keep your originals.
+Save writes reduced images, captions and save times to unencrypted localStorage on this origin. Up to 12 photos and 3 million JSON characters, subject to space. Failed writes leave old records intact. Text exports omit photo entries. Separately choosing and confirming photo export downloads an unencrypted JSON containing all saved pictures, places, moods and save times. Restore only your own photo backups up to 3.1 MB. Restore skips timestamps already saved locally and keeps the local versions. New photos are validated and re-encoded before merging. Quality may change. The result reports how many were restored and, where applicable, how many were skipped. Keep your originals.
 
 ## 留声册 · Soundtrack album
 
