@@ -1,16 +1,16 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const key = 'memory-earth-public-v1';
-let en = !/^zh/i.test(navigator.language), other = 1, entries = [], locked = false;
+let en = !/^zh/i.test(navigator.language), selectedCity = 1, other = 1, entries = [], locked = false;
 try {
   const pref = localStorage.getItem(key+'-lang');
   if (pref) en = pref === 'en';
 } catch {}
 const t = (zh, english) => en ? english : zh;
 const cities = [
-  ['青岛','Qingdao','Asia/Shanghai',120.38,36.07,
-   '2026 年，青岛下了一场雪。看着海边的屋顶一点点变白，我想起小时候，每逢下雪，总有人比我先醒。',
-   'It snowed in Qingdao in 2026. As the rooftops by the sea turned white, I remembered how someone always woke up before me on snowy mornings.',
+  ['我们这里','Where we are','Asia/Shanghai',120.38,36.07,
+   '2026 年，我们这里下了一场雪。看着海边的屋顶一点点变白，我想起小时候，每逢下雪，总有人比我先醒。',
+   'It snowed where we are in 2026. As the rooftops by the sea turned white, I remembered how someone always woke up before me on snowy mornings.',
    '我家也有这样一个人。今早她发来一张窗外的照片，只有两个字，快看。',
    'Someone like that sent me a photo through her window this morning. Just one word. “Look.”'],
   ['镰仓','Kamakura','Asia/Tokyo',139.5,35.31,
@@ -41,6 +41,7 @@ function tick() {
       clock.textContent = now.toLocaleString(locale(),{timeZone:cities[i][2],month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
     } catch { clock.textContent = $('now').textContent; }
   });
+  $('globeTip').textContent = nameAt(selectedCity)+' · '+$(selectedCity?'time1':'time0').textContent;
 }
 function options(id, labels, start=0) {
   const el = $(id), old = el.value;
@@ -60,7 +61,7 @@ function windowsView() {
     b.setAttribute('aria-label',b.textContent+' · '+nameAt(i)+t('（模拟）',' (demo)'));
     $('reply'+j).setAttribute('aria-label',t('写回信给','Reply locally to ')+nameAt(i));
   });
-  $('img0').alt = t('青岛海湾雪景插画','Illustrated snowy Qingdao bay');
+  $('img0').alt = t('我们这里的海湾雪景插画','Illustrated snowy bay where we are');
   $('img1').src = other===1 ? 'rail.svg' : 'coast.svg';
   $('img1').alt = other===1 ? t('镰仓海边电车插画','Illustrated coastal train in Kamakura') : t('想象的海岸','Imaginary coast');
   tick();
@@ -153,6 +154,7 @@ function list() {
 $('save').onclick = ()=>{
   const body = $('words').value.trim();
   if (!body) return $('words').focus();
+  persistOnce('journal');
   if (commit([{date:Date.now(),kind:+$('kind').value,place:+$('place').value,scope:+$('scope').value,body},...entries])) {
     $('words').value = '';
     for (const id of ['scope','place','kind']) $(id).value = 0;
@@ -226,15 +228,21 @@ function draw() {
     const [x,y,z]=project(c[3],c[4]);
     if(z<=0) return null;
     dot(x,y,25,'#ffb64744');
-    dot(x,y,12,i===other?'#fff':'#ffbc64');
+    dot(x,y,12,i===selectedCity?'#fff':'#ffbc64');
     dot(x,y,6,'#ffde8d');
     return [x,y];
   });
 }
-document.querySelector('.peek').onclick = () => $('examples').open = true;
+let highlight;
 function choose(i) {
   $('examples').open = true;
-  other=i;
+  selectedCity=i;
+  if(i) other=i;
+  clearTimeout(highlight);
+  const card = $(i?'story1':'story0').parentElement;
+  document.querySelector('.lit')?.classList.remove('lit');
+  card.classList.add('lit');
+  highlight=setTimeout(()=>card.classList.remove('lit'),1100);
   lon=i===1?130:cities[i][3];
   $('echo1').parentElement.open=false;
   windowsView();
@@ -260,10 +268,60 @@ earth.onpointerup=e=>{
   if(drag && Math.abs(e.clientX-drag[0])<6) {
     const b=earth.getBoundingClientRect();
     const i=pins.findIndex(p=>p && Math.hypot(p[0]-(e.clientX-b.left)*600/b.width,p[1]-(e.clientY-b.top)*600/b.height)<42);
-    if(i>=0) choose(i||1);
+    if(i>=0) choose(i);
   }
   drag=null;
 };
 render();
 draw();
 setInterval(tick,10000);
+
+const wechat = /MicroMessenger/i.test(navigator.userAgent);
+$('wechatBar').hidden = !wechat;
+$('dismiss').onclick = () => $('wechatBar').hidden = true;
+const requests = new Set();
+function persistOnce(area) {
+  if (requests.has(area)) return;
+  requests.add(area);
+  try { navigator.storage?.persist?.().catch?.(() => {}); } catch {}
+}
+async function copyText(value, status, success) {
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(value);
+    ok = true;
+  } catch {
+    const box = document.createElement('textarea');
+    box.className = 'clipboard';
+    box.value = value;
+    box.readOnly = true;
+    document.body.append(box);
+    box.select();
+    box.setSelectionRange(0,value.length);
+    try { ok = document.execCommand('copy'); } catch {}
+    box.remove();
+  }
+  $(status).textContent = ok ? success : t('复制失败，请换系统浏览器再试。','Copy failed. Try the system browser.');
+}
+$('copyBackup').onclick = () => {
+  if (!locked) copyText(pack(entries),'status',t('文字备份已复制，请粘贴到私人文件中。','Text backup copied. Paste into a private file.'));
+};
+for (const tag of document.querySelectorAll('.ideas > button[data-en]:not(#copyIdea)')) {
+  tag.onclick = () => {
+    const on = tag.getAttribute('aria-pressed')==='true';
+    tag.setAttribute('aria-pressed',String(!on));
+  };
+}
+$('copyIdea').onclick = () => {
+  const ideas = Array.from(document.querySelectorAll('.ideas [aria-pressed=true]'),b=>b.textContent);
+  const input = $('ideaInput').value.trim();
+  if (input) ideas.push(input);
+  if (!ideas.length) {
+    $('ideaStatus').textContent = t('选个标签或写一句想法吧。','Pick a tag or write an idea.');
+    return;
+  }
+  const device = matchMedia('(max-width:720px)').matches ? t('手机端','Mobile') : t('电脑端','Desktop');
+  copyText(t('【记忆地球建议】设备：'+device+'｜语言：中文｜想法：',
+    '[Memory Earth] Device: '+device+' | Language: English | Idea: ')+ideas.join(t('，',', ')),
+    'ideaStatus',t('已复制，可以粘贴到评论区了。','Copied. Paste into a comment.'));
+};

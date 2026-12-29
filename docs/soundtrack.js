@@ -6,7 +6,6 @@
     player,
     urls = [],
     busy = false,
-    db,
     dirty = false,
     items = [];
   const url = (b) => {
@@ -16,12 +15,14 @@
   };
   const openDB = new Promise((resolve) => {
     try {
-      const q = indexedDB.open('memory-earth-soundtrack-v1', 1);
-      q.onupgradeneeded = () =>
-        q.result.createObjectStore('album', {
-          keyPath: 'id',
-          autoIncrement: true,
-        });
+      const q = indexedDB.open('memory-earth-soundtrack-v1', 2);
+      q.onupgradeneeded = () => {
+        const res = q.result;
+        if (!res.objectStoreNames.contains('album'))
+          res.createObjectStore('album', { keyPath: 'id', autoIncrement: true });
+        if (!res.objectStoreNames.contains('meta'))
+          res.createObjectStore('meta', { keyPath: 'id' });
+      };
       q.onerror = q.onblocked = () => resolve(null);
       q.onsuccess = () => resolve(q.result);
     } catch {
@@ -30,26 +31,67 @@
   });
   const pack = async (b) => b && { data: await b.arrayBuffer(), type: b.type };
   const unpack = (b) => (b?.data ? new Blob([b.data], { type: b.type }) : b);
-  async function tx(op, value) {
-    if (op === 'add')
-      value = {
-        ...value,
-        file: await pack(value.file),
-        sound: await pack(value.sound),
-      };
-    db = await openDB;
+  async function tx(mode, run) {
+    const db = await openDB;
     if (!db) throw Error();
     return new Promise((resolve, reject) => {
-      const t = db.transaction(
-        'album',
-        op === 'getAll' ? 'readonly' : 'readwrite',
-      );
-      const q = t
-        .objectStore('album')
-        [op](...(value === undefined ? [] : [value]));
-      t.oncomplete = () => resolve(q.result);
-      t.onabort = t.onerror = () => reject(Error());
+      const t = db.transaction(['album', 'meta'], mode);
+      t.onabort = () => reject(t.error);
+      try {
+        const result = run(t.objectStore('album'), t.objectStore('meta'));
+        t.oncomplete = () => resolve(result?.result);
+      } catch (error) {
+        t.abort();
+        reject(error);
+      }
     });
+  }
+  const read = (id) => tx('readonly', (album) => album.get(id));
+  const byteSize = (b) => b?.data?.byteLength || b?.size || 0;
+  async function makeThumb(row) {
+    if (row.video) return '';
+    let src;
+    try {
+      const img = new Image(), canvas = document.createElement('canvas');
+      src = URL.createObjectURL(unpack(row.file));
+      img.src = src;
+      await img.decode();
+      const scale = Math.min(1, 120 / Math.max(img.naturalWidth, img.naturalHeight));
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/jpeg', 0.65);
+    } catch {
+      return '';
+    } finally {
+      if (src) URL.revokeObjectURL(src);
+    }
+  }
+  async function metadata(row) {
+    return {
+      id: row.id, time: row.time || Date.now(), words: row.words || '',
+      video: !!row.video, track: row.track || null, start: row.start ?? null,
+      volume: row.volume ?? 0.65, muted: !!row.muted,
+      fileSize: byteSize(row.file), soundSize: byteSize(row.sound),
+      thumb: await makeThumb(row),
+    };
+  }
+  async function restore() {
+    const [rows, keys] = await Promise.all([
+      tx('readonly', (_, meta) => meta.getAll()),
+      tx('readonly', (album) => album.getAllKeys()),
+    ]);
+    const index = new Map(rows.map((m) => [m.id, m]));
+    // Resume interrupted v1 migrations one record at a time.
+    for (const id of keys) {
+      if (index.has(id)) continue;
+      const m = await metadata(await read(id));
+      await tx('readwrite', (_, meta) => meta.put(m));
+      index.set(id, m);
+    }
+    items = keys.reverse().map((id) => index.get(id));
+    render();
+    return true;
   }
   function labels() {
     $('play').textContent =
@@ -113,13 +155,18 @@
   }
   $('start').oninput = () => {
     pending.audio.pause();
-    pending.audio.currentTime = +$('start').value;
+    if (pending.audio.readyState >= 1) pending.audio.currentTime = +$('start').value;
     ownLabel();
   };
   $('tryOwn').onclick = () => {
     const a = pending.audio;
     if (!a.paused) return a.pause();
-    a.currentTime = +$('start').value;
+    const seek = () => {
+      a.onloadedmetadata = a.onplaying = null;
+      a.currentTime = +$('start').value;
+    };
+    if (a.readyState >= 1) seek();
+    else a.onloadedmetadata = a.onplaying = seek;
     a.play().catch(() => {
       if (pending?.audio === a)
         say('无法试听，请换 MP3 或 M4A。', 'Try another MP3 or M4A.');
@@ -179,20 +226,27 @@
     if (!$('mix').hidden) {
       const m = (player = document.createElement(d.video ? 'video' : 'audio'));
       m.controls = true;
-      m.playsInline = true;
+      if (d.video) {
+        m.playsInline = true;
+        m.setAttribute('playsinline', '');
+        m.setAttribute('webkit-playsinline', '');
+        m.setAttribute('x5-playsinline', 'true');
+      }
       m.preload = 'auto';
       m.src = url(d.video ? d.file : d.sound);
       m.volume = d.volume ?? 0.65;
       m.muted = !!d.muted;
       $('gain').value = Math.round(m.volume * 100);
       if (d.start > 0 && !d.video && d.sound) {
-        const seek = () => {
-          if (m === player && m.currentTime < d.start - 0.1)
-            m.currentTime = d.start;
+        let appliedStart = false;
+        const seek = (event) => {
+          if (m !== player || appliedStart) return;
+          if (m.currentTime < d.start - 0.2) m.currentTime = d.start;
+          if (event.type === 'playing') appliedStart = true;
         };
         m.addEventListener('loadedmetadata', seek);
-        m.addEventListener('play', seek);
-        m.addEventListener('seeked', seek);
+        m.addEventListener('playing', seek);
+        m.onended = () => { appliedStart = false; };
       }
       m.onplay = m.onpause = labels;
       m.onvolumechange = () => {
@@ -229,7 +283,19 @@
     song10: ['周末 · Life of Riley', 'Weekend · Life of Riley'],
     song11: ['小确幸 · Daily Beetle', 'Joy · Daily Beetle'],
   };
+  const audio = document.createElement('audio'), cache = new Map();
+  audio.hidden = true;
+  audio.volume = 0.65;
+  $('musicLibrary').append(audio);
   let preview = null;
+  audio.onerror = () => {
+    if (!preview) return;
+    stopPreview();
+    $('listening').textContent = tr(
+      '试听加载失败，请检查网络后重试，或选择本地音乐。',
+      'Preview unavailable. Check your connection and retry, or choose local music.',
+    );
+  };
   const title = (k) => tr(...titles[k]);
   function showChoice() {
     $('musicLibrary').hidden = !!draft?.video;
@@ -240,13 +306,15 @@
         : draft?.sound
           ? tr('自选音乐', 'My music')
           : tr('无配乐', 'No music'));
-    $('use').hidden = !preview?.blob || !draft;
-    $('pause').hidden = !preview?.blob;
+    $('use').hidden = !preview || !draft || draft.video;
+    $('pause').hidden = !preview;
     $('cancel').hidden = !preview;
     $('pause').textContent =
       preview?.audio && !preview.audio.paused
         ? tr('暂停试听', 'Pause')
         : tr('继续试听', 'Listen');
+    $('samplePlay').textContent = preview?.key === 'song0' && !audio.paused
+      ? tr('Ⅱ 暂停', 'Ⅱ Pause') : tr('▶ 听首歌', '▶ Carefree');
     for (const el of document.querySelectorAll('[data-key]')) {
       const k = el.dataset.key;
       el.textContent = (draft?.track === k ? '✓ ' : '') + title(k);
@@ -254,15 +322,8 @@
     }
   }
   function stopPreview() {
-    const p = preview;
     preview = null;
-    if (p) {
-      p.ctrl.abort();
-      clearTimeout(p.timer);
-      p.audio.pause();
-      p.audio.remove();
-      if (p.url) URL.revokeObjectURL(p.url);
-    }
+    audio.pause();
     $('listening').textContent = '';
     showChoice();
   }
@@ -277,21 +338,14 @@
         );
     });
   }
-  async function listen(key) {
+  function listen(key) {
     if (!Object.hasOwn(titles, key)) return;
     if (busy) return;
     if (key !== 'song0') $('top').scrollIntoView({ block: 'start' });
     stopOwn();
     stopPreview();
     player?.pause();
-    const p = (preview = {
-      key,
-      ctrl: new AbortController(),
-      audio: document.createElement('audio'),
-    });
-    p.audio.hidden = true;
-    p.audio.volume = 0.65;
-    $('musicLibrary').append(p.audio);
+    const p = preview = { key, audio };
     p.audio.onpause =
       p.audio.onplay =
       p.audio.onended =
@@ -305,43 +359,46 @@
         };
     showChoice();
     $('listening').textContent = tr('加载中 · ', 'Loading · ') + title(key);
-    p.timer = setTimeout(() => p.ctrl.abort(), 12000);
-    try {
-      const r = await fetch(key + '.mp3', {
-        signal: p.ctrl.signal,
-        credentials: 'omit',
-        redirect: 'error',
-      });
-      if (!r.ok) throw Error();
-      const b = await r.blob();
-      if (p !== preview) return;
-      clearTimeout(p.timer);
-      await check(b, 'sound');
-      if (p !== preview) return;
-      p.blob = b;
-      p.audio.src = p.url = URL.createObjectURL(b);
-      showChoice();
-      previewPlay(p);
-    } catch {
-      if (preview === p) {
-        stopPreview();
-        $('listening').textContent = tr(
-          '未加载，请再点曲名或从手机选音乐。',
-          'Retry the track or choose a local file.',
-        );
-      }
-    }
+    audio.src = key + '.mp3';
+    audio.currentTime = 0;
+    previewPlay(p);
+    showChoice();
   }
+  $('samplePlay').onclick = () => {
+    if (preview?.key === 'song0' && !audio.paused) audio.pause();
+    else listen('song0');
+  };
   for (const el of document.querySelectorAll('[data-key]'))
     el.onclick = () => listen(el.dataset.key);
   $('cancel').onclick = stopPreview;
   $('pause').onclick = () => {
     if (preview?.audio.paused) previewPlay(preview);
-    else preview?.audio.pause();
+    else audio.pause();
   };
-  $('use').onclick = () => {
-    if (!preview?.blob || !draft || draft.video || busy) return;
-    const { key, blob } = preview;
+  $('use').onclick = async () => {
+    if (!preview || !draft || draft.video || busy) return;
+    const p = preview, { key } = p;
+    if (!Object.hasOwn(titles, key)) return;
+    let blob = cache.get(key);
+    if (!blob) {
+      $('use').disabled = true;
+      try {
+        const r = await fetch(key + '.mp3', {
+          credentials: 'omit',
+          redirect: 'error',
+        });
+        if (!r.ok) throw Error();
+        blob = await r.blob();
+        await check(blob, 'sound');
+        cache.set(key, blob);
+      } catch {
+        if (preview === p) say('加载失败，请重试。', 'Could not load. Try again.');
+        return;
+      } finally {
+        $('use').disabled = busy;
+      }
+      if (preview !== p || busy) return;
+    }
     paint({ ...snap(), sound: blob, track: key, start: null });
     dirty = true;
     say(
@@ -384,11 +441,11 @@
       kind === 'picture' ? 'img' : kind === 'sound' ? 'audio' : 'video',
     );
     try {
-      if (
+      if (blob.type && (
         (kind === 'picture' &&
           !/^image\/(jpeg|png|webp|heic|heif|avif)$/.test(blob.type)) ||
         (kind === 'sound' && !blob.type.startsWith('audio/')) ||
-        (kind === 'video' && !/^video\/(mp4|webm|quicktime)$/.test(blob.type))
+        (kind === 'video' && !/^video\/(mp4|webm|quicktime|x-m4v|3gpp)$/.test(blob.type)))
       )
         throw Error();
       await new Promise((ok, no) => {
@@ -397,17 +454,18 @@
           clearTimeout(timer);
           no(Error());
         };
-        m[kind === 'picture' ? 'onload' : 'onloadeddata'] = () => {
+        m[kind === 'picture' ? 'onload' : 'onloadedmetadata'] = () => {
           clearTimeout(timer);
           ok();
         };
-        m.preload = 'auto';
+        m.preload = 'metadata';
         m.muted = true;
         m.src = path;
+        if (kind !== 'picture') m.load();
       });
       if (
         kind === 'video' &&
-        (!m.videoWidth || !Number.isFinite(m.duration) || m.duration <= 0)
+        (!Number.isFinite(m.duration) || m.duration <= 0)
       )
         throw Error();
       if (kind === 'video' && m.duration > 15.000001)
@@ -442,7 +500,7 @@
     return new Blob([bytes], { type: 'image/jpeg' });
   }
   $('scorePhoto').onclick = () => {
-    if (busy || $('portrait').hidden) return;
+    if (busy || $('portrait').hidden || !canReplace()) return;
     load('picture', photoBlob($('portrait').src), true);
     $('av').scrollIntoView();
   };
@@ -468,9 +526,9 @@
         return;
       }
       if (kind === 'picture' && draft && !draft.video)
-        paint({ ...snap(), file: blob });
+        paint({ ...snap(), file: blob, words: prepared ? $('mood').value : $('avText').value });
       else {
-        if (!canReplace()) {
+        if (!prepared && !canReplace()) {
           say('已保留草稿。', 'Draft retained.');
           return;
         }
@@ -494,8 +552,8 @@
           ? ['照片上限 20 MiB。', 'Photo limit 20 MiB.']
           : kind === 'picture'
             ? [
-                '图片无法打开，请转为 JPG 或用截图。',
-                'Try a JPEG or screenshot.',
+                '图片无法打开。如为 HEIC，请先转成 JPG 或选截图。',
+                'Cannot open photo. Convert HEIC to JPEG or use a screenshot.',
               ]
             : kind === 'sound'
               ? [
@@ -544,6 +602,13 @@
         heif: 'image/heif',
         mp4: 'video/mp4',
         mov: 'video/quicktime',
+        webp: 'image/webp',
+        avif: 'image/avif',
+        ogg: 'audio/ogg',
+        flac: 'audio/flac',
+        webm: kind === 'sound' ? 'audio/webm' : 'video/webm',
+        m4v: 'video/mp4',
+        '3gp': 'video/3gpp',
       }[ext];
       load(
         kind,
@@ -584,41 +649,86 @@
       say('草稿已关闭。', 'Draft closed.');
     }
   };
+  const usedBytes = () => items.reduce((n, m) => n + m.fileSize + m.soundSize, 0);
+  async function loadItem(id, exporting) {
+    if (busy || (!exporting && !canReplace())) return;
+    lock(true);
+    try {
+      const d = await read(id);
+      d.file = unpack(d.file);
+      d.sound = unpack(d.sound);
+      if (!exporting) {
+        paint(d);
+        dirty = false;
+        $('stage').scrollIntoView({ block: 'center' });
+        say('已打开私藏，修改后可另存。', 'Opened. Save changes as a new item.');
+        return;
+      }
+      const sound = d.video ? null : d.sound;
+      const type = sound?.type.split(';')[0].split('/')[1];
+      const ext = ({ mpeg: 'mp3', mp4: 'm4a', 'x-m4a': 'm4a', 'x-wav': 'wav' })[type]
+        || type || 'mp3';
+      const a = document.createElement('a');
+      a.download = 'memory-earth-' + (d.video ? 'video-' : sound ? 'audio-' : 'photo-')
+        + id + '.' + (d.video ? 'mp4' : sound ? ext : 'jpg');
+      a.href = URL.createObjectURL(sound || d.file);
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      a.click();
+      if (wechat)
+        say('微信可能拦截下载，可在系统浏览器中打开。',
+          'WeChat may block downloads. Try opening in your system browser.');
+      else say('已请求下载。', 'Download requested.');
+    } catch {
+      say('无法读取或存出私藏。', 'Could not open or export this item.');
+    } finally {
+      lock(false);
+    }
+  }
   function render() {
+    $('avQuota').textContent = tr('已用 ', 'Used ') +
+      (usedBytes() / 1048576).toFixed(1) + ' / 128 MiB';
     $('avList').replaceChildren();
-    for (const d of items) {
+    for (const m of items) {
       const row = document.createElement('div'),
         open = document.createElement('button'),
+        size = document.createElement('small'),
+        save = document.createElement('button'),
         del = document.createElement('button');
+      if (m.thumb) {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.src = m.thumb;
+        row.append(img);
+      }
       open.textContent =
-        (d.video ? '▶ ' : d.sound ? '♫ ' : '▧ ') +
-        (d.words || new Date(d.time).toLocaleString());
-      open.onclick = () => {
-        if (canReplace()) {
-          paint(d);
-          dirty = false;
-          $('stage').scrollIntoView({ block: 'center' });
-          say(
-            '已打开私藏，修改后可另存。',
-            'Opened. Save changes as a new item.',
-          );
-        }
-      };
+        (m.video ? '▶ ' : m.soundSize ? '♫ ' : '▧ ') +
+        (m.words || new Date(m.time).toLocaleString(locale()));
+      open.onclick = () => loadItem(m.id, false);
+      const mb = (m.fileSize + m.soundSize) / 1048576;
+      size.textContent = mb < 0.1 ? '< 0.1 MB' : mb.toFixed(1) + ' MB';
+      save.textContent = tr('存出', 'Export');
+      save.onclick = () => loadItem(m.id, true);
       del.textContent = tr('删除', 'Delete');
       del.onclick = async () => {
-        if (!confirm(tr('永久删除此条私藏？', 'Delete this saved item?')))
+        if (busy || !confirm(tr('永久删除此条私藏？', 'Delete this saved item?')))
           return;
+        lock(true);
         try {
-          await tx('delete', d.id);
-          if (draft?.id === d.id && !dirty) paint(null);
-          items = items.filter((x) => x.id !== d.id);
+          await tx('readwrite', (album, meta) => {
+            album.delete(m.id);
+            meta.delete(m.id);
+          });
+          if (draft?.id === m.id && !dirty) paint(null);
+          items = items.filter((x) => x.id !== m.id);
           render();
           say('已删除私藏。', 'Saved item deleted.');
         } catch {
           say('删除失败。', 'Delete failed.');
+        } finally {
+          lock(false);
         }
       };
-      row.append(open, del);
+      row.append(open, size, save, del);
       $('avList').append(row);
     }
   }
@@ -633,15 +743,21 @@
     try {
       const d = { ...snap(), time: Date.now() };
       delete d.id;
-      if (
-        items.reduce((n, x) => n + x.file.size + (x.sound?.size || 0), 0) +
-          d.file.size +
-          (d.sound?.size || 0) >
-        128 * 1048576
-      )
+      persistOnce('soundtrack');
+      if (!(await ready) ||
+          usedBytes() + d.file.size + (d.sound?.size || 0) > 128 * 1048576)
         throw Error();
-      d.id = await tx('add', d);
-      items.unshift(d);
+      const m = await metadata(d);
+      const record = { ...d, file: await pack(d.file), sound: await pack(d.sound) };
+      d.id = await tx('readwrite', (album, meta) => {
+        const add = album.add(record);
+        add.onsuccess = () => {
+          m.id = add.result;
+          meta.put(m);
+        };
+        return add;
+      });
+      items.unshift(m);
       draft = d;
       dirty = false;
       render();
@@ -663,14 +779,8 @@
     render();
     $('avStatus').textContent = '';
   });
-  tx('getAll')
-    .then((rows) => {
-      items = rows
-        .reverse()
-        .map((d) => ({ ...d, file: unpack(d.file), sound: unpack(d.sound) }));
-      render();
-    })
-    .catch(() =>
-      say('本机存储不可用，仍可试听。', 'Storage unavailable. Preview only.'),
-    );
+  const ready = restore().catch(() => {
+    say('本机存储不可用，仍可试听。', 'Storage unavailable. Preview only.');
+    return false;
+  });
 })();

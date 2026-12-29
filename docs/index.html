@@ -3,14 +3,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; script-src 'self'; style-src 'self'; media-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; script-src 'self'; style-src 'self'; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>记忆地球 · Memory Earth</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <link rel="icon" href="data:,">
-<script defer src="app.js"></script>
-<script defer src="photos.js?v=2"></script>
-<link rel="stylesheet" href="soundtrack.css">
-<script defer src="soundtrack.js"></script>
+<script defer src="app.js?v=3"></script>
+<script defer src="photos.js?v=3"></script>
+<link rel="stylesheet" href="soundtrack.css?v=3">
+<script defer src="soundtrack.js?v=3"></script>
+<aside id="wechatBar" hidden><span data-en="Trouble picking photos, playing music or saving backups in WeChat? Tap … at top right and open in your system browser.">微信里选不了照片、听不到声音或存不了备份？轻点右上角「…」，用系统浏览器打开试试。</span> <button id="dismiss" data-en="Close">关闭</button></aside>
 <header><strong>◎　<span data-en="Memory Earth">记忆地球</span></strong><nav>
 <a href="#book" data-en="Journal">私藏</a>
 <a href="#join" data-en="Join in">一起完善</a>
@@ -19,13 +20,33 @@
 <section class="hero">
 <div><small data-en="01　/　MY WINDOW">01　/　我的窗</small>
 <h1 data-en="One moment, two skies.">不同地方的同一刻</h1>
-<p data-en="What does this moment look like where you are?">此刻，你的窗外是什么样子？</p>
-<a class="peek" href="#examples" data-en="Explore two sample windows ↓">看看两扇示例窗 ↓</a>
-<a class="peek" href="#av" data-en="Photo music &amp; video ↓">照片配乐与视频 ↓</a>
+<p data-en="Save a window photo with music and peek through another window right now. No login or upload.">给窗外的照片配首歌，存下此刻，也看看同一刻的另一扇窗。无需登录，不上传。</p>
+<a class="peek" href="#mine" data-en="Add photo ↓">添加实拍 ↓</a>
+<a class="peek" href="#av" data-en="Music &amp; video ↓">照片配乐与视频 ↓</a>
 </div>
-<div class="orbit"><canvas width="600" height="600" tabindex="0" id="earth" aria-label="拖动地球，点光点或用左右键切换城市" data-label="Drag globe, tap a light or use left/right keys to change city"></canvas>
+<div class="orbit"><canvas width="600" height="600" tabindex="0" id="earth" aria-label="拖动地球，点光点或用左右键切换城市" data-label="Drag globe, tap a light or use left/right keys to change city"></canvas><small id="globeTip" role="status"></small>
 <small data-en="Drag · tap lights · ← →">拖动 · 点光点 · ← →</small></div>
 </section>
+<details id="examples" open><summary data-en="Sample · Two windows, one moment">示例 · 从我们这里望向另一扇窗</summary>
+<div class="tune"><button id="samplePlay"></button><small>Kevin MacLeod · CC BY 4.0</small></div>
+<label for="city" data-en="Other window">另一扇窗</label> <select id="city"></select>
+<div class="bar"><span data-en="Fiction · local demo only">虚构示例 · 互动仅在本机</span><span id="now"></span></div>
+<div class="pair">
+<article>
+<div class="view"><b data-en="Sample">示例</b><img loading="lazy" decoding="async" id="img0" src="bay.svg" alt=""><div><h2 aria-live="polite" id="name0"></h2><time id="time0"></time></div></div>
+<p id="story0"></p>
+<div class="actions"><button id="reply0" data-en="Reply locally">写回信</button><button id="heart0" aria-pressed="false"></button></div>
+<details><summary data-en="Sample reply">示例回信</summary><p id="echo0"></p></details>
+</article>
+<article>
+<div class="view"><b data-en="Sample">示例</b><img loading="lazy" decoding="async" id="img1" src="rail.svg" alt=""><div><h2 aria-live="polite" id="name1"></h2><time id="time1"></time></div></div>
+<p id="story1"></p>
+<div class="actions"><button id="reply1" data-en="Reply locally">写回信</button><button id="heart1" aria-pressed="false"></button></div>
+<details><summary data-en="Sample reply">示例回信</summary><p id="echo1"></p></details>
+</article>
+</div>
+<details class="privacy-note"><summary data-en="Privacy &amp; storage">隐私与保存说明</summary><p class="note" data-en="Clocks show the same instant now. Illustrations are fictional. Encouragement lasts until refresh. Nothing is delivered.">时钟显示此刻各地时间，插画为示意。鼓励仅模拟，刷新即清除，不会送达。</p></details>
+</details>
 <section id="mine" aria-label="我的实拍" data-label="My photos">
 <div class="shot">
 <button id="pick" type="button">
@@ -34,7 +55,7 @@
 <span data-en="Choose from your device · no upload">相册或电脑选图 · 不上传</span>
 </button>
 <img id="portrait" hidden alt="我的实拍">
-<input id="photo" type="file" hidden accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+<input id="photo" type="file" hidden accept="image/*">
 </div>
 <div class="caption">
 <small id="moment"></small><time id="localNow"></time>
@@ -42,7 +63,7 @@
 <label><span data-en="Place · enter manually">地点 · 自己填写</span><input id="where" autocomplete="off" maxlength="60"></label>
 <label><span data-en="How do you feel?">此刻的心情</span><textarea id="mood" rows="2" maxlength="300" autocomplete="off"></textarea></label>
 <div class="actions"><button id="keep" data-en="Save on this device" disabled>仅存本机</button><button id="resetShot" hidden data-en="Back to saved">返回已存实拍</button></div>
-<p class="note" data-en="Only in this browser, unencrypted. No GPS or original filename saved. Anyone sharing this profile or site origin may see it.">仅此浏览器明文保存。不取定位，不存原文件名和 GPS。共用浏览器或同源应用可能看到。</p>
+<p class="note" data-en="Back up often. Clearing cache or a week away on iOS may erase local memories.">记得常备份。清缓存或在 iOS 上一周没来，本机记忆可能丢失。</p><details class="privacy-note"><summary data-en="Privacy &amp; storage">隐私与保存说明</summary><p class="note" data-en="Only in this browser, unencrypted. No GPS or original filename saved. Anyone sharing this profile or site origin may see it.">仅此浏览器明文保存。不取定位，不存原文件名和 GPS。共用浏览器或同源应用可能看到。</p></details>
 <p id="photoStatus" role="status"></p>
 </div>
 </section>
@@ -53,7 +74,7 @@
 <section id="av">
 <h2 data-en="A song for this photo">给这张照片，选一首歌</h2>
 
-<p class="note" data-en="Private on this browser. Photos are resized. Full audio and video files may include metadata. Not included in JSON backups.">仅私藏在此浏览器。照片会缩小，音视频保留完整文件，可能含隐私元数据。留声册不含在 JSON 备份中。</p>
+<details class="privacy-note"><summary data-en="Privacy &amp; storage">隐私与保存说明</summary><p class="note" data-en="Private on this browser. Photos are resized. Full audio and video files may include metadata. Not included in JSON backups.">仅私藏在此浏览器。照片会缩小，音视频保留完整文件，可能含隐私元数据。留声册不含在 JSON 备份中。</p></details>
 <div class="picks">
 <label><span data-en="Change photo">选 / 换照片</span><input id="stillFile" type="file" accept="image/*"></label>
 <label id="music"><span data-en="Use my own music">用自己的音乐</span><input id="songFile" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac"></label>
@@ -104,33 +125,14 @@
 <div id="tracks" class="avrow"><button id="editOwn" hidden data-en="Change start">调整起点</button><button id="silent" data-en="Remove audio">无配乐</button></div>
 <div class="avrow" id="mix"><button id="play"></button><button id="mute"></button><label><span data-en="Volume">音量</span> <input type="range" id="gain" min="0" max="100" value="65"></label></div>
 <label for="avText" data-en="A private line">写给自己的话</label><textarea id="avText" rows="2" maxlength="300"></textarea>
-<div class="avrow"><button id="avSave" data-en="Save privately">私藏这一刻</button><button id="avClear" data-en="Close draft">关闭草稿</button></div>
+<p class="note" data-en="Text JSON excludes media. Keep originals. Clearing cache or a week away on iOS may erase local memories.">文字 JSON 不含留声册，请保留原件。清缓存或在 iOS 上一周没来，本机记忆可能丢失。</p><div class="avrow"><button id="avSave" data-en="Save privately">私藏这一刻</button><button id="avClear" data-en="Close draft">关闭草稿</button></div>
 </div>
 
-<p class="note" data-en="Only videos have a 15s limit. If the picker fails in WeChat, open in Safari or Chrome and use a JPG and a local MP3/M4A in Files.">仅视频限 15 秒。微信选不了？点右上角「…」用浏览器打开，从「文件」选已下载的 MP3 或 M4A。照片可用 JPG。</p>
+<details class="privacy-note"><summary data-en="Privacy &amp; storage">隐私与保存说明</summary><p class="note" data-en="Only videos have a 15s limit. If the picker fails in WeChat, open in Safari or Chrome and use a JPG and a local MP3/M4A in Files.">仅视频限 15 秒。微信选不了？点右上角「…」用浏览器打开，从「文件」选已下载的 MP3 或 M4A。照片可用 JPG。</p></details>
 
-<h3 data-en="My saved sounds & films">我的留声册</h3><div id="avList"></div>
-<p class="note" data-en="Audio and video stay in this browser, outside existing JSON backups. Keep originals. Clearing site storage removes saved items.">留声册独立保存在此浏览器，不随原图文 JSON 备份。请保留原件，清理网站数据会丢失私藏。</p>
+<h3 data-en="My saved sounds & films">我的留声册</h3><small id="avQuota"></small><div id="avList"></div>
+<details class="privacy-note"><summary data-en="Privacy &amp; storage">隐私与保存说明</summary><p class="note" data-en="Audio and video stay in this browser, outside existing JSON backups. Keep originals. Clearing site storage removes saved items.">留声册独立保存在此浏览器，不随原图文 JSON 备份。请保留原件，清理网站数据会丢失私藏。</p></details>
 </section>
-<details id="examples"><summary data-en="Two sample windows · Qingdao and beyond">两扇示例窗 · 从青岛出发</summary>
-<label for="city" data-en="Other window">另一扇窗</label> <select id="city"></select>
-<div class="bar"><span data-en="Fiction · local demo only">虚构示例 · 互动仅在本机</span><span id="now"></span></div>
-<div class="pair">
-<article>
-<div class="view"><img id="img0" src="bay.svg" alt=""><div><h2 aria-live="polite" id="name0"></h2><time id="time0"></time></div></div>
-<p id="story0"></p>
-<div class="actions"><button id="reply0" data-en="Reply locally">写回信</button><button id="heart0" aria-pressed="false"></button></div>
-<details><summary data-en="Sample reply">示例回信</summary><p id="echo0"></p></details>
-</article>
-<article>
-<div class="view"><img id="img1" src="rail.svg" alt=""><div><h2 aria-live="polite" id="name1"></h2><time id="time1"></time></div></div>
-<p id="story1"></p>
-<div class="actions"><button id="reply1" data-en="Reply locally">写回信</button><button id="heart1" aria-pressed="false"></button></div>
-<details><summary data-en="Sample reply">示例回信</summary><p id="echo1"></p></details>
-</article>
-</div>
-<p class="note" data-en="Clocks show the same instant now. Illustrations are fictional. Encouragement lasts until refresh. Nothing is delivered.">时钟显示此刻各地时间，插画为示意。鼓励仅模拟，刷新即清除，不会送达。</p>
-</details>
 <section id="book">
 <small data-en="02　/　ON THIS BROWSER">02　/　仅此浏览器</small>
 <h2 data-en="My journal">我的记忆</h2>
@@ -142,18 +144,23 @@
 </div>
 <label for="words" data-en="Your words · up to 800 characters">写下此刻 · 最多 800 字符</label>
 <textarea rows="4" maxlength="800" id="words"></textarea>
-<p class="note" data-en="Plain text in this browser only. People sharing this profile and other apps on this origin may read it. Avoid secrets. Clearing site data loses entries. Export before moving, then restore the JSON on the new site.">仅在当前浏览器明文保存，共用此浏览器或同源的其他应用可能读取。勿写敏感信息。清理网站数据会丢失记录，换设备或网址前请导出，在新站恢复 JSON。</p>
-<div class="actions"><button id="save" data-en="Save locally">仅存本机</button><button id="backup" data-en="Export text JSON">导出文字 JSON</button><button id="restore" data-en="Restore text JSON">恢复文字 JSON</button><input type="file" hidden id="file" accept=".json"></div>
+<p class="note" data-en="Back up often. Clearing cache or a week away on iOS may erase local memories.">记得常备份。清缓存或在 iOS 上一周没来，本机记忆可能丢失。</p><details class="privacy-note"><summary data-en="Privacy &amp; storage">隐私与保存说明</summary><p class="note" data-en="Plain text in this browser only. People sharing this profile and other apps on this origin may read it. Avoid secrets. Clearing site data loses entries. Export before moving, then restore the JSON on the new site.">仅在当前浏览器明文保存，共用此浏览器或同源的其他应用可能读取。勿写敏感信息。清理网站数据会丢失记录，换设备或网址前请导出，在新站恢复 JSON。</p></details>
+<div class="actions"><button id="save" data-en="Save locally">仅存本机</button><button id="copyBackup" data-en="Copy backup text">一键复制备份文本</button><button id="backup" data-en="Export text JSON">导出文字 JSON</button><button id="restore" data-en="Restore text JSON">恢复文字 JSON</button><input type="file" hidden id="file" accept=".json"></div>
 <p role="status" id="status"></p><div id="entries"></div>
 </section>
 <section id="join">
 <small data-en="03　/　OPEN PROJECT">03　/　开源共建</small>
 <h2 data-en="Help shape Memory Earth">一起完善记忆地球</h2>
-<p data-en="No coding needed. Tell us what you tried, expected and saw in launch comments or a public issue. Remove personal details. Suggestions are reviewed, never automatically included. GitHub sign-in is needed to post there.">不会编程也可以。在首发评论区或公开议题写下操作、期待和实际结果，请删去个人信息。建议由维护者审阅，不自动收录。GitHub 发言需登录。</p>
+<details class="privacy-note"><summary data-en="Privacy &amp; storage">隐私与保存说明</summary><p data-en="No coding needed. Tell us what you tried, expected and saw in launch comments or a public issue. Remove personal details. Suggestions are reviewed, never automatically included. GitHub sign-in is needed to post there.">不会编程也可以。在首发评论区或公开议题写下操作、期待和实际结果，请删去个人信息。建议由维护者审阅，不自动收录。GitHub 发言需登录。</p></details>
+<div class="ideas">
+<button data-en="More songs">希望有更多配乐</button> <button data-en="More windows">想看更多窗景</button>
+<label><span data-en="Your idea · leave out personal details">写一句建议，别带个人信息</span><input id="ideaInput" maxlength="120" autocomplete="off"></label>
+<button id="copyIdea" data-en="Copy a suggestion">一键复制一条建议</button>
+<p id="ideaStatus" role="status"></p></div>
 <nav><a href="https://github.com/santellanlaroccoae112-sudo/memory-earth" class="github-join" data-en="Join our open-source project on GitHub">GitHub 开源项目｜加入我们</a><a href="https://github.com/santellanlaroccoae112-sudo/memory-earth/issues" data-en="Issues">公开议题</a></nav>
 <h2 data-en="Why I started">七段初心</h2>
 <p data-en="I’m still a beginner at making software.">做软件，我还是一个初学者。</p>
-<p data-en="At first I simply wondered what photo someone who had never seen snow would send me in return if I sent them a snowfall from Qingdao.">最开始，我只是在想，如果把青岛的一场雪，寄给一个从未见过雪的人，他会回我一张怎样的照片？</p>
+<p data-en="At first I simply wondered what photo someone who had never seen snow would send me in return if I sent them a snowfall from where we are.">最开始，我只是在想，如果把我们这里的一场雪，寄给一个从未见过雪的人，他会回我一张怎样的照片？</p>
 <p data-en="Then I thought about the moments we all have that deserve to be remembered. Some we want to share with the world. Some we want to keep to ourselves. For others, we just hope someone will understand.">后来我想，每个人都有一些值得被记住的瞬间，有些想与世界分享，有些只想留给自己，还有一些，只希望有人能懂。</p>
 <p data-en="That’s how I started making Memory Earth.">于是，我开始做《记忆地球》。</p>
 <p data-en="There’s still a lot I could do better. I hope you’ll tell me what’s missing.">它还有很多不够完美的地方，我希望你能告诉我，它还缺少什么。</p>
