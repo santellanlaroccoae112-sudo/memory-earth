@@ -8,7 +8,7 @@ try {
 } catch {}
 const t = (zh, english) => en ? english : zh;
 const cities = [
-  ['我们这里','Where we are','Asia/Shanghai',120.38,36.07,
+  ['我们这里','Where we are','Asia/Shanghai',118,35,
    '2026 年，我们这里下了一场雪。看着海边的屋顶一点点变白，我想起小时候，每逢下雪，总有人比我先醒。',
    'It snowed where we are in 2026. As the rooftops by the sea turned white, I remembered how someone always woke up before me on snowy mornings.',
    '我家也有这样一个人。今早她发来一张窗外的照片，只有两个字，快看。',
