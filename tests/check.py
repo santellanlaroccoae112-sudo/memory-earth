@@ -15,7 +15,7 @@ for path in scanned:
     assert '\u9752\u5c9b' not in content and ('qing' + 'dao') not in content, path
 files = {'.nojekyll', 'index.html', 'app.js', 'photos.js', 'style.css', 'bay.svg', 'rail.svg', 'coast.svg'}
 tracks = {f'song{i}.mp3' for i in range(12)}
-files.update({'soundtrack.js', 'soundtrack.css'} | tracks)
+files.update({'card.js', 'soundtrack.js', 'soundtrack.css'} | tracks)
 credits = (root / 'MUSIC.md').read_text().splitlines()
 for name in tracks:
     path = docs / name
@@ -44,7 +44,7 @@ html = (docs / 'index.html').read_text()
 Page().feed(html)
 assert {repo, repo+'/issues'} <= links
 assets = {x for x in files if x.endswith(('.css', '.js'))}
-versioned = {x + '?v=4' for x in assets}
+versioned = {x + '?v=5' for x in assets}
 assert versioned <= links
 assert all(x in (files - assets) or x in versioned or x == 'data:,' or x in (repo, repo+'/issues') or
            (x.startswith('#') and x[1:] in ids) for x in links)
@@ -56,11 +56,12 @@ for path in docs.glob('*.svg'):
             assert not k.startswith('on')
             if k.endswith('href'):
                 assert v.startswith('#')
-js = (docs / 'app.js').read_text() + (docs / 'photos.js').read_text()
+js = (docs / 'app.js').read_text() + (docs / 'photos.js').read_text() + (docs / 'card.js').read_text()
 for token in ('fetch(', 'sendBeacon', 'XMLHttpRequest', 'WebSocket', 'geolocation', 'innerHTML'):
     assert token not in js
 subprocess.run(['node', '--check', str(docs / 'app.js')], check=True)
 subprocess.run(['node', '--check', str(docs / 'photos.js')], check=True)
+subprocess.run(['node', '--check', str(docs / 'card.js')], check=True)
 score = (docs / 'soundtrack.js').read_text()
 assert score.count('fetch(') == 1 and "fetch(key + '.mp3'," in score
 assert 'Object.hasOwn(titles, key)' in score

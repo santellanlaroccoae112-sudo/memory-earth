@@ -141,6 +141,7 @@
     if (file.size > 20*1024*1024) throw Error('size');
     return encode(new Uint8Array(await file.arrayBuffer()));
   };
+  window.savedShots = () => saved;
   const packPhotos=items=>JSON.stringify({format:photoKey,items});
   function parse(raw) {
     check(raw.length<=maxChars);
@@ -167,6 +168,7 @@
       localStorage.setItem(photoKey,data);
       previous=data;
       saved=next;
+      window.dispatchEvent(new Event('shots-changed'));
       return true;
     } catch {
       const args=['未写入。空间不足、已达上限、存储受限或其他标签页有更新。旧记录未改，请先备份。','Not saved. Storage unavailable, album full or changed in another tab. Old entries unchanged. Back up first.'];
@@ -259,7 +261,7 @@
     if(write([x,...saved])) {
       show(x);
       report('','');
-      say('实拍与配文已存此浏览器，未发送。','Photo and caption saved in this browser. Nothing sent.');
+      say('实拍与配文已存此浏览器，未发送。往下可做成窗景卡片。','Photo and caption saved in this browser. Nothing sent. Make a window card below.');
     }
   };
   $('photoExport').onclick=()=>{

@@ -33,3 +33,9 @@ Removed the identifying city name, featured two sample windows and improved iOS 
 实拍恢复跳过本机已有时间戳并汇总结果，超限时整批不写入。试听栏吸底，点空白继续播放。修正 WebKit 媒体释放顺序与切换英文后的残留提示，补充微信导出指引、双语首页、手机预览和分类反馈表单。
 
 Photo restore skips existing timestamps, reports counts and rejects over-limit merges without writing. Sticky previews keep playing across blank taps. Updated WebKit media cleanup, language switching, WeChat download guidance, bilingual README, mobile preview and issue forms.
+
+## 窗景卡片 · Window card
+
+用一到三张已存实拍和一句问候，在本机生成可保存、可分享的卡片。首页突出添加实拍，合并重复的隐私说明，补充网页简介，示例窗坐标改为大致位置。
+
+Make a card on your device from one to three saved photos and a question, then save or share it. Clearer first step, fewer repeated privacy notes, page description added and sample-window coordinates made approximate.

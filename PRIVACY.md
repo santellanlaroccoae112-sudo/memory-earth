@@ -20,6 +20,12 @@ Only the file you pick is read. JPEG, PNG, still WebP and common browser-decodab
 
 Save writes reduced images, captions and save times to unencrypted localStorage on this origin. Up to 12 photos and 3 million JSON characters, subject to space. Failed writes leave old records intact. Text exports omit photo entries. Separately choosing and confirming photo export downloads an unencrypted JSON containing all saved pictures, places, moods and save times. Restore only your own photo backups up to 3.1 MB. Restore skips timestamps already saved locally and keeps the local versions. New photos are validated and re-encoded before merging. Quality may change. The result reports how many were restored and, where applicable, how many were skipped. Keep your originals.
 
+## 窗景卡片 · Window card
+
+卡片由已存实拍在本机绘制，不上传，也不另存一份。第一张的心情会写在卡片上，日期默认写上，地点需自己勾选。保存或分享后，图片由你选择的应用处理，看到的人能看到画面和文字。
+
+Cards are drawn on this device from saved photos. They are not uploaded or kept by the page. The first photo's mood is printed, the date is on by default and the place only if you tick it. Once saved or shared, the picture is handled by the app you choose, and anyone who sees it can see the photos and text.
+
 ## 留声册 · Soundtrack album
 
 照片沿用实拍缩图处理。私藏时，配文、起点、完整音频或视频（可能含位置等元数据）保存在本站来源的未加密 IndexedDB，受上述同源和清理风险影响。自选音频最多 48 MiB、视频 40 MiB，单窗口按 128 MiB 总量检查。删除实拍与删除留声册副本相互独立。仅使用有权使用的文件。试听内置曲目按需请求本站固定 MP3，托管方能看到曲目路径。个人文件与文件名不会上传。

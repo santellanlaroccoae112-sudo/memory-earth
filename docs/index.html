@@ -5,12 +5,18 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; script-src 'self'; style-src 'self'; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>记忆地球 · Memory Earth</title>
-<link rel="stylesheet" href="style.css?v=4">
+<meta name="description" content="如果收到一场雪，你会回寄怎样的窗景？把实拍配上心情与音乐，做成一张窗景卡片。无需登录，不上传。">
+<meta name="theme-color" content="#081523">
+<meta property="og:title" content="记忆地球 · Memory Earth">
+<meta property="og:description" content="如果收到一场雪，你会回寄怎样的窗景？">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="style.css?v=5">
 <link rel="icon" href="data:,">
-<script defer src="app.js?v=4"></script>
-<script defer src="photos.js?v=4"></script>
-<link rel="stylesheet" href="soundtrack.css?v=4">
-<script defer src="soundtrack.js?v=4"></script>
+<script defer src="app.js?v=5"></script>
+<script defer src="photos.js?v=5"></script>
+<script defer src="card.js?v=5"></script>
+<link rel="stylesheet" href="soundtrack.css?v=5">
+<script defer src="soundtrack.js?v=5"></script>
 <aside id="wechatBar" hidden><span data-en="Trouble picking photos, playing music or saving backups in WeChat? Tap … at top right and open in your system browser.">微信里选不了照片、听不到声音或存不了备份？轻点右上角「…」，用系统浏览器打开试试。</span> <button id="dismiss" data-en="Close">关闭</button></aside>
 <header><strong>◎　<span data-en="Memory Earth">记忆地球</span></strong><nav>
 <a href="#book" data-en="Journal">私藏</a>
@@ -21,7 +27,8 @@
 <div><small data-en="01　/　MY WINDOW">01　/　我的窗</small>
 <h1 data-en="One moment, two skies.">不同地方的同一刻</h1>
 <p data-en="Save a window photo with music and peek through another window right now. No login or upload.">给窗外的照片配首歌，存下此刻，也看看同一刻的另一扇窗。无需登录，不上传。</p>
-<a class="peek" href="#mine" data-en="Add photo ↓">添加实拍 ↓</a>
+<a class="peek main" href="#mine" data-en="Add photo ↓">添加实拍 ↓</a>
+<a class="peek" href="#card" data-en="Window card ↓">窗景卡片 ↓</a>
 <a class="peek" href="#av" data-en="Music &amp; video ↓">照片配乐与视频 ↓</a>
 </div>
 <div class="orbit"><canvas width="600" height="600" tabindex="0" id="earth" aria-label="拖动地球，点光点或用左右键切换城市" data-label="Drag globe, tap a light or use left/right keys to change city"></canvas><small id="globeTip" role="status"></small>
@@ -71,10 +78,25 @@
 <p class="note" data-en="JPEG, PNG, WebP or supported HEIC · up to 20 MiB, 50 MP and 12,000 px per side. Saves a smaller JPEG. Up to 12 photos, subject to space. Export photos separately before clearing data.">支持 JPEG、PNG、WebP 和可解码的 HEIC，限 20 MiB、5000 万像素、单边 12000 像素。保存为缩小的 JPEG。最多 12 张，受可用空间限制。清理数据前请单独导出照片。</p>
 <div class="actions"><button id="photoExport" data-en="Export photos & captions">导出实拍与配文</button><button id="photoRestore" data-en="Restore photos">恢复实拍</button><input id="photoFile" hidden type="file" accept=".json"></div>
 <p role="status" id="albumStatus"></p><div id="album"></div></details>
+<section id="card">
+<h2 data-en="Send back a window">回寄一张窗景</h2>
+<p data-en="Turn one to three saved photos into a card you can keep or send to someone.">挑一到三张存好的实拍，做成一张卡片，留着，或寄给一个人。</p>
+<p id="cardEmpty"><span data-en="Save a photo first, then come back here.">先存一张实拍，再回到这里。</span> <a href="#mine" data-en="Add photo ↑">添加实拍 ↑</a></p>
+<div id="cardForm" hidden>
+<h3 data-en="Pick a question">选一句问候</h3><div id="cardAsks"></div>
+<h3 data-en="Pick up to three photos · the first one leads">选照片 · 最多三张，第一张为主</h3><div id="cardPhotos"></div>
+<div class="ticks"><label><input type="checkbox" id="cardDate" checked> <span data-en="Show date">写上日期</span></label>
+<label><input type="checkbox" id="cardPlace"> <span data-en="Show place">写上地点</span></label></div>
+<p class="note" data-en="The first photo’s mood is printed on the card. The card is made on this device. Once you send it, others can see everything on it.">第一张的心情会写在卡片上。卡片在本机生成，发出去后，别人能看到上面的全部内容。</p>
+<button id="makeCard" data-en="Make the card">做成卡片</button>
+</div>
+<p id="cardStatus" role="status"></p>
+<div id="cardOut" hidden><img id="cardImage" alt=""><div class="avrow"><button id="saveCard" data-en="Save picture">保存图片</button><button id="shareCard" hidden data-en="Share…">分享…</button></div></div>
+</section>
 <section id="av">
 <h2 data-en="A song for this photo">给这张照片，选一首歌</h2>
 
-<details class="privacy-note"><summary data-en="Privacy &amp; storage">隐私与保存说明</summary><p class="note" data-en="Private on this browser. Photos are resized. Full audio and video files may include metadata. Not included in JSON backups.">仅私藏在此浏览器。照片会缩小，音视频保留完整文件，可能含隐私元数据。留声册不含在 JSON 备份中。</p></details>
+<details class="privacy-note"><summary data-en="Privacy &amp; storage">隐私与保存说明</summary><p class="note" data-en="Private on this browser. Photos are resized. Full audio and video files may include metadata. Not included in JSON backups, so keep originals. Clearing site storage removes saved items.">仅私藏在此浏览器。照片会缩小，音视频保留完整文件，可能含隐私元数据。留声册不含在 JSON 备份中，请保留原件，清理网站数据会丢失私藏。</p></details>
 <div class="picks">
 <label><span data-en="Change photo">选 / 换照片</span><input id="stillFile" type="file" accept="image/*"></label>
 <label id="music"><span data-en="Use my own music">用自己的音乐</span><input id="songFile" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac"></label>
@@ -130,10 +152,9 @@
 <p class="note" data-en="Text JSON excludes media. Keep originals. Clearing cache or a week away on iOS may erase local memories.">文字 JSON 不含留声册，请保留原件。清缓存或在 iOS 上一周没来，本机记忆可能丢失。</p><div class="avrow"><button id="avSave" data-en="Save privately">私藏这一刻</button><button id="avClear" data-en="Close draft">关闭草稿</button></div>
 </div>
 
-<details class="privacy-note"><summary data-en="Privacy &amp; storage">隐私与保存说明</summary><p class="note" data-en="Only videos have a 15s limit. If the picker fails in WeChat, open in Safari or Chrome and use a JPG and a local MP3/M4A in Files.">仅视频限 15 秒。微信选不了？点右上角「…」用浏览器打开，从「文件」选已下载的 MP3 或 M4A。照片可用 JPG。</p></details>
+<details class="privacy-note"><summary data-en="Can’t pick a file?">选不了文件？</summary><p class="note" data-en="Only videos have a 15s limit. If the picker fails in WeChat, open in Safari or Chrome and use a JPG and a local MP3/M4A in Files.">仅视频限 15 秒。微信选不了？点右上角「…」用浏览器打开，从「文件」选已下载的 MP3 或 M4A。照片可用 JPG。</p></details>
 
 <h3 data-en="My saved sounds & films">我的留声册</h3><small id="avQuota"></small><div id="avList"></div>
-<details class="privacy-note"><summary data-en="Privacy &amp; storage">隐私与保存说明</summary><p class="note" data-en="Audio and video stay in this browser, outside existing JSON backups. Keep originals. Clearing site storage removes saved items.">留声册独立保存在此浏览器，不随原图文 JSON 备份。请保留原件，清理网站数据会丢失私藏。</p></details>
 </section>
 <section id="book">
 <small data-en="02　/　ON THIS BROWSER">02　/　仅此浏览器</small>

@@ -149,3 +149,22 @@ header{gap:4px}
 header nav{gap:6px}
 header strong{font-size:13px}
 }
+
+.peek.main{background:var(--gold);color:#192b3b;border-radius:12px;padding:8px 14px;font-weight:650;text-decoration:none}
+#card{max-width:790px;margin:20px auto;padding:clamp(14px,4vw,30px);background:#0e2032;border:1px solid var(--line);border-radius:22px;scroll-margin:10px}
+#card h2{margin:8px 0}
+#card h3{font-size:15px;color:var(--gold);margin:16px 0 8px}
+#cardAsks{display:grid;gap:8px}
+#cardAsks button{text-align:left;text-wrap:balance}
+#cardPhotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+#cardPhotos button{position:relative;padding:4px;background:#10283c}
+#cardPhotos [aria-pressed=true]{background:var(--gold)}
+#cardPhotos img{aspect-ratio:1;border-radius:8px}
+#cardPhotos b{position:absolute;top:8px;left:8px;min-width:24px;background:#081523;color:var(--gold);border-radius:20px;font-size:13px;line-height:24px}
+.ticks{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:12px}
+.ticks label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.ticks input{width:20px;height:20px;accent-color:var(--gold)}
+#makeCard,#saveCard{background:var(--gold);color:#192b3b;border-color:transparent;font-weight:650}
+#cardStatus{color:var(--gold)}
+#cardStatus:empty{display:none}
+#cardImage{aspect-ratio:3/4;max-width:420px;border-radius:14px;-webkit-touch-callout:default}

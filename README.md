@@ -43,6 +43,8 @@ I’d like to invite you to watch it grow with me, right from the start.
   **Keep a photo** with a place and mood you type yourself. Resizing strips EXIF and GPS tags. Visible landmarks remain.
 - **给照片配乐**　试听 [12 首免费配乐](MUSIC.md)，或选自己的音乐，拖动滑块选起点。留声册也能保存最长 15 秒的原声视频。<br>
   **Score a photo** with one of 12 free tracks or choose where your own music begins. Save videos up to 15 seconds with their original sound.
+- **回寄一张窗景**　挑一到三张存好的实拍，配一句问候，在本机生成一张可以保存或分享的卡片。地点默认不写。<br>
+  **Send back a window.** Turn one to three saved photos and a question into a card, made on your device. The place is left off unless you add it.
 - **看看另一扇窗**　拖动地球切换城市，对照两扇虚构示例窗的当地时间。回信和鼓励只在本机演示。<br>
   **Turn the globe** to compare local times in two fictional windows. Replies and cheers are local simulations.
 - **自己保管记录**　无需账号，不上传。记录以明文留在当前浏览器。文字和实拍分别导出 JSON，文字还可复制备份。留声册不含在备份里，请保留原件。<br>
